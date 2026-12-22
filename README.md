@@ -8,17 +8,18 @@ Android-first Flutter app for educational handwriting insights.
 - Live camera only (`ImageSource.camera`).
 - No gallery/file picker access.
 - Temporary camera file cleanup after processing (best-effort).
-- Result shown in a modern popup with tabs (`Free`, `Pro`, `Share`).
-- Last analysis result (free/pro unlock state) is kept in memory until app process kill.
+- Result shown in a modern popup with tabs (`Summary`, `Details`, `Share`).
+- Last analysis result is kept in memory until app process kill.
 - Traffic-light indicators for metrics (`GREEN`, `ORANGE`, `RED`).
-- Free mode:
-  - banner ads;
-  - interstitial ad before result;
-  - basic easy-to-read profile.
-- Pro mode (per result):
-  - unlock button at `€0.99`;
-  - no ads for that analysis;
-  - detailed profile + quantitative metrics (baseline, slant, pressure, spacing, size variance, pen lifts).
+- Free and ad-free: the full report (all metrics, detailed reading,
+  scientific references) is available to everyone. No ad SDK is included.
+- Voluntary contribution:
+  - after every 3 completed analyses a dialog asks for an optional `€1.29`
+    contribution ("Not now" closes it);
+  - a heart button in the AppBar opens the same dialog at any time;
+  - a contribution unlocks nothing; it is a consumable Google Play product,
+    so it can be given more than once;
+  - the completed-scan counter is stored locally (`shared_preferences`).
 - Sharing options:
   - WhatsApp, Telegram, TikTok, Instagram, Facebook, system share.
 - In-app policy workflow:
@@ -27,18 +28,18 @@ Android-first Flutter app for educational handwriting insights.
 
 ## Dependencies in Use
 - `image_picker` for live capture.
-- `google_mobile_ads` for banner/interstitial.
-- `in_app_purchase` for per-result unlock.
+- `google_mlkit_text_recognition` (on-device) to reject printed text.
+- `in_app_purchase` (^3.3.1, Google Play Billing Library 8 via `in_app_purchase_android` 0.5) for the voluntary contribution.
 - `google_fonts` for modern typography.
 - `flutter_localizations` + `intl` (SDK-pinned) for i18n.
 
-## Product IDs / Ad IDs
-- In-app product id: `pro_report_099`
-- AdMob Android App ID (test): `ca-app-pub-3940256099942544~3347511713`
-- Banner unit (test): `ca-app-pub-3940256099942544/6300978111`
-- Interstitial unit (test): `ca-app-pub-3940256099942544/1033173712`
-
-Replace test IDs with production values before store release.
+## Play Console product
+- In-app product id: `support_contribution_129` (consumable, price `€1.29`).
+- Create it in Play Console > Monetize > Products > In-app products and
+  activate it. Until it exists, release builds simply skip the prompt.
+- Debug builds always show the dialog so the UI can be checked; the payment
+  works only for builds installed from a Play testing track.
+- `--dart-define=FORCE_NO_MONETIZATION=true` hides the contribution flow.
 
 ## Run
 ```bash

@@ -15,51 +15,46 @@ class AppLocalizationsFr extends AppLocalizations {
   String get languageTooltip => 'Langue';
 
   @override
-  String get languageSystemDefault => 'Par defaut du systeme';
+  String get languageSystemDefault => 'Langue du système';
 
   @override
-  String get privacyTooltip => 'Confidentialite et avertissement';
+  String get privacyTooltip => 'Confidentialité et avertissement';
 
   @override
-  String get loadingPrivacySettings => 'Chargement des parametres de confidentialite...';
+  String get loadingPrivacySettings => 'Chargement des paramètres de confidentialité…';
 
   @override
-  String get tickConsentBeforeContinuing => 'Cochez le consentement avant de continuer.';
+  String get tickConsentBeforeContinuing => 'Cochez la case de consentement avant de continuer.';
 
   @override
-  String get consentSavedCameraEnabled => 'Consentement enregistre. Capture camera activee.';
+  String get consentSavedCameraEnabled => 'Consentement enregistré. Capture par caméra activée.';
 
   @override
-  String get analyzingPreparingResultPopup => 'Analyse de l\'ecriture et preparation de la fenetre de resultat...';
+  String get analyzingPreparingResultPopup => 'Analyse de l’écriture et préparation du résultat…';
 
   @override
-  String freeModeSummary(Object price) {
-    return 'Mode gratuit : profil de base avec publicite. Mode Pro : rapport complet pour $price.';
-  }
+  String get headerSubtitle => 'Analyse avec la caméra en direct. Résultat dans une fenêtre moderne avec des indicateurs type feu tricolore.';
 
   @override
-  String get headerSubtitle => 'Analyse via camera en direct. Resultat en fenetre moderne avec indicateurs type feu tricolore.';
+  String get captureLivePhoto => 'Prendre une photo en direct';
 
   @override
-  String get captureLivePhoto => 'Capturer une photo en direct';
+  String get trustLiveCameraOnly => 'Caméra en direct uniquement';
 
   @override
-  String get trustLiveCameraOnly => 'Camera en direct uniquement';
+  String get trustNoGalleryOrFile => 'Ni galerie ni fichiers';
 
   @override
-  String get trustNoGalleryOrFile => 'Aucune galerie ni fichier';
+  String get trustTemporaryCleanup => 'Photos temporaires supprimées';
 
   @override
-  String get trustTemporaryCleanup => 'Suppression temporaire des photos';
+  String get consentRequiredTitle => 'Consentement requis : confidentialité et avertissement';
 
   @override
-  String get consentRequiredTitle => 'Consentement confidentialite et avertissement requis';
+  String get consentRequiredBody => 'Consultez la confidentialité et l’avertissement avant la première analyse. L’application est éducative et ne pose aucun diagnostic.';
 
   @override
-  String get consentRequiredBody => 'Consultez la confidentialite/l\'avertissement avant la premiere analyse. L\'app est educative et non diagnostique.';
-
-  @override
-  String get consentCheckbox => 'J\'ai lu et j\'accepte la politique.';
+  String get consentCheckbox => 'J’ai lu et j’accepte la politique.';
 
   @override
   String get readPolicy => 'Lire la politique';
@@ -68,76 +63,59 @@ class AppLocalizationsFr extends AppLocalizations {
   String get acceptAndContinue => 'Accepter et continuer';
 
   @override
-  String get noCaptureYet => 'Aucune capture pour le moment. Utilisez la camera en direct.';
+  String get noCaptureYet => 'Aucune capture pour le moment. Utilisez la caméra en direct.';
 
   @override
-  String get resultPopupReadyTitle => 'Votre fenetre de resultat est prete';
+  String get resultPopupReadyTitle => 'Votre résultat est prêt';
 
   @override
-  String get proPopupReadyTitle => 'Votre rapport Pro en fenetre est pret';
+  String get resultPopupBody => 'Ouvrez le résultat pour voir le résumé, toutes les mesures et les options de partage.';
 
   @override
-  String get resultPopupBody => 'Ouvrez la fenetre a onglets pour les sections Gratuit, Pro et Partage.';
-
-  @override
-  String get openResultPopup => 'Ouvrir le resultat';
+  String get openResultPopup => 'Ouvrir le résultat';
 
   @override
   String get share => 'Partager';
 
   @override
-  String get purchaseStreamError => 'Erreur du flux d\'achat.';
+  String get openingSecureCheckout => 'Ouverture du paiement sécurisé…';
 
   @override
-  String storeProductUnavailable(Object productId) {
-    return 'Produit boutique indisponible. Configurez d\'abord \"$productId\".';
-  }
+  String get purchaseFailed => 'Paiement non effectué.';
 
   @override
-  String get openingSecureCheckout => 'Ouverture du paiement securise...';
+  String get purchaseCanceled => 'Paiement annulé.';
 
   @override
-  String get proReportUnlocked => 'Rapport Pro debloque.';
+  String get privacyAccepted => 'Confidentialité et avertissement acceptés.';
 
   @override
-  String get purchaseFailed => 'Echec de l\'achat.';
+  String get consentWithdrawn => 'Consentement retiré. Capture désactivée.';
 
   @override
-  String get purchaseCanceled => 'Achat annule.';
-
-  @override
-  String get privacyAccepted => 'Confidentialite et avertissement acceptes.';
-
-  @override
-  String get consentWithdrawn => 'Consentement retire. Capture desactivee.';
-
-  @override
-  String get shareMyResult => 'Mon resultat HandwritingAnalysis :';
+  String get shareMyResult => 'Mon résultat HandwritingAnalysis :';
 
   @override
   String shareConfidenceLine(Object label, Object percent) {
-    return 'Confiance : $label ($percent%)';
+    return 'Fiabilité : $label ($percent %)';
   }
 
   @override
-  String get shareDetailedMetricsHeader => 'Metriques detaillees :';
-
-  @override
-  String get shareProHint => 'Le debloquage Pro revele tous les details quantitatifs.';
+  String get shareDetailedMetricsHeader => 'Mesures détaillées :';
 
   @override
   String get shareTryApp => 'Essayez HandwritingAnalysis.';
 
   @override
-  String get graphometryResult => 'Resultat HandwritingAnalysis';
+  String get graphometryResult => 'Résultat HandwritingAnalysis';
 
   @override
   String reliabilityLine(Object label, Object percent) {
-    return 'Fiabilite : $label ($percent%)';
+    return 'Fiabilité : $label ($percent %)';
   }
 
   @override
-  String get confidenceHigh => 'Elevee';
+  String get confidenceHigh => 'Élevée';
 
   @override
   String get confidenceMedium => 'Moyenne';
@@ -147,30 +125,30 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String photoQualityShortLine(Object percent) {
-    return 'Qualite photo : $percent%';
+    return 'Qualité de la photo : $percent %';
   }
 
   @override
-  String get overallSummaryGreen => 'Echantillon regulier : motif graphique equilibre et sans forte charge.';
+  String get overallSummaryGreen => 'Échantillon régulier : tracé équilibré, sans marqueur de charge marqué.';
 
   @override
-  String get overallSummaryOrange => 'Echantillon variable : sensibilite au stress et tension a lire avec prudence.';
+  String get overallSummaryOrange => 'Échantillon variable : sensibilité au stress et tension à lire avec prudence.';
 
   @override
-  String get overallSummaryRed => 'Echantillon plus charge ou discontinu : possibles marqueurs de fatigue et de tension.';
+  String get overallSummaryRed => 'Échantillon plus chargé ou discontinu : marqueurs possibles de fatigue et de tension.';
 
   @override
-  String get overallDescriptionGreen => 'Profil vert : cet echantillon se situe dans la plage la plus reguliere, avec un rythme plus stable, une activation contenue et une execution visuelle globalement plus ordonnee.';
+  String get overallDescriptionGreen => 'Profil vert : cet échantillon se situe dans la zone la plus régulière, avec un rythme plus stable, une activation contenue et une exécution visuelle globalement plus ordonnée.';
 
   @override
-  String get overallDescriptionOrange => 'Profil orange : cet echantillon montre plus de variabilite, une possible sensibilite a la pression situationnelle et des fluctuations du rythme a contextualiser avec d\'autres observations.';
+  String get overallDescriptionOrange => 'Profil orange : cet échantillon montre davantage de variabilité, une sensibilité possible à la pression des situations et des fluctuations du rythme à mettre en perspective avec d’autres observations.';
 
   @override
-  String get overallDescriptionRed => 'Profil rouge : cet echantillon montre une charge graphique plus elevee ou une discontinuite marquee. Ces marqueurs peuvent accompagner tension, fatigue ou execution instable, mais ne constituent pas un diagnostic.';
+  String get overallDescriptionRed => 'Profil rouge : cet échantillon montre une charge graphique plus élevée ou une discontinuité marquée. Ces marqueurs peuvent accompagner tension, fatigue ou exécution instable, mais ne constituent pas un diagnostic.';
 
   @override
   String quickSummaryCompact(Object state, Object baseline, Object slant) {
-    return '$state Tendance de baseline : $baseline. Style relationnel : $slant.';
+    return '$state Tendance de la ligne de base : $baseline. Style relationnel : $slant.';
   }
 
   @override
@@ -186,25 +164,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get quickSlantRight => 'plus ouvert';
 
   @override
-  String get quickSlantLeft => 'plus reserve';
+  String get quickSlantLeft => 'plus réservé';
 
   @override
-  String get quickSlantNeutral => 'equilibre';
+  String get quickSlantNeutral => 'équilibré';
 
   @override
   String detailedSpacingNarrative(Object value, Object tendency) {
-    return 'Le ratio d\'espacement $value suggere $tendency.';
+    return 'Le rapport d’espacement $value suggère $tendency.';
   }
 
   @override
-  String get detailedSpacingAutonomy => 'une tendance plus forte a l\'autonomie';
+  String get detailedSpacingAutonomy => 'une tendance plus forte à l’autonomie';
 
   @override
-  String get detailedSpacingCloseness => 'une tendance plus forte a la proximite relationnelle';
+  String get detailedSpacingCloseness => 'une tendance plus forte à la proximité relationnelle';
 
   @override
   String detailedSizeNarrative(Object value, Object tendency) {
-    return 'La variance de taille $value suggere $tendency.';
+    return 'La variance de taille $value suggère $tendency.';
   }
 
   @override
@@ -215,315 +193,261 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String detailedPenLiftNarrative(Object value, Object tendency) {
-    return 'La frequence des leves de stylo $value suggere $tendency.';
+    return 'La fréquence des levers de stylo $value suggère $tendency.';
   }
 
   @override
-  String get detailedPenLiftSegmented => 'une sequenciation cognitive segmentee';
+  String get detailedPenLiftSegmented => 'un enchaînement cognitif segmenté';
 
   @override
-  String get detailedPenLiftFluid => 'une continuite cognitive fluide';
+  String get detailedPenLiftFluid => 'une continuité cognitive fluide';
 
   @override
   String psychologicalSnapshot(Object baseline, Object slant, Object pressure, Object spacing, Object rhythm) {
-    return 'Lecture psychologique prudente : baseline $baseline, inclinaison $slant, la pression suggere $pressure, l\'espacement est compatible avec $spacing, et le rythme d\'ecriture se rapproche de $rhythm.';
+    return 'Lecture psychologique prudente : ligne de base $baseline, inclinaison $slant, la pression suggère $pressure, l’espacement est compatible avec $spacing et le rythme d’écriture se rapproche de $rhythm.';
   }
 
   @override
-  String get psychPressureHigh => 'une activation interne plus elevee';
+  String get psychPressureHigh => 'une activation interne plus élevée';
 
   @override
-  String get psychPressureBalanced => 'une modulation tonique assez equilibree';
+  String get psychPressureBalanced => 'une modulation tonique assez équilibrée';
 
   @override
-  String get psychPressureLow => 'une activation contenue ou un trait plus leger';
+  String get psychPressureLow => 'une activation contenue ou un trait plus léger';
 
   @override
-  String get confidenceAdviceHigh => 'La fiabilite est bonne pour une lecture exploratoire, mais l\'image reste seulement un indice visuel.';
+  String get confidenceAdviceHigh => 'La fiabilité est bonne pour une lecture exploratoire, mais l’image reste seulement un indice visuel.';
 
   @override
-  String get confidenceAdviceMedium => 'La fiabilite est moyenne : utilisez le resultat comme piste, pas comme conclusion.';
+  String get confidenceAdviceMedium => 'La fiabilité est moyenne : utilisez le résultat comme piste, pas comme conclusion.';
 
   @override
-  String get confidenceAdviceLow => 'La fiabilite est faible : refaites la photo et comparez plusieurs echantillons avant interpretation.';
+  String get confidenceAdviceLow => 'La fiabilité est faible : refaites la photo et comparez plusieurs échantillons avant de l’interpréter.';
 
   @override
-  String get wellbeingSuggestionTitle => 'Suggestion bien-etre';
+  String get wellbeingSuggestionTitle => 'Conseil bien-être';
 
   @override
-  String get wellbeingSuggestionGreen => 'Si l\'echantillon semble coherent, protegez cet equilibre avec des routines simples : sommeil regulier, pauses courtes et ecriture plus lente sans precipitations.';
+  String get wellbeingSuggestionGreen => 'Si l’échantillon semble cohérent, préservez cet équilibre avec des routines simples : sommeil régulier, pauses courtes et écriture plus lente, sans précipitation.';
 
   @override
-  String get wellbeingSuggestionOrange => 'Si la tension revient souvent, essayez des pauses courtes, une respiration plus lente, moins de precipitations et quelques lignes de journaling pour decharger la charge.';
+  String get wellbeingSuggestionOrange => 'Si la tension revient souvent, essayez des pauses courtes, une respiration plus lente, moins de précipitation et quelques lignes de journal pour relâcher la pression.';
 
   @override
-  String get wellbeingSuggestionRed => 'Si ces signes se repetent sur plusieurs echantillons ou avec une detresse reelle, reduisez la surcharge, protegez sommeil et pauses, et envisagez d\'en parler a un professionnel qualifie.';
+  String get wellbeingSuggestionRed => 'Si ces signes se répètent sur plusieurs échantillons ou s’accompagnent d’une réelle détresse, réduisez la surcharge, protégez sommeil et pauses, et envisagez d’en parler à un professionnel qualifié.';
 
   @override
-  String get detailedInterpretationNote => 'Note d\'interpretation : les marqueurs graphomoteurs peuvent decrire la qualite du geste, mais la graphologie de personnalite manque d\'une validation robuste ; cette lecture reste exploratoire et non diagnostique.';
+  String get detailedInterpretationNote => 'Note d’interprétation : les marqueurs graphomoteurs peuvent décrire la qualité du geste, mais la graphologie de la personnalité manque de validation solide ; cette lecture reste exploratoire et non diagnostique.';
 
   @override
   String get psychCuesTitle => 'Indices psychologiques exploratoires';
 
   @override
-  String get psychCuesBody => 'Ce sont des etiquettes d\'orientation derivees de la pression, de la regularite et du rythme du geste. Elles rendent le profil plus psychologique, sans definir la personne de facon definitive.';
+  String get psychCuesBody => 'Ce sont des repères dérivés de la pression, de la régularité et du rythme du geste. Ils rendent le profil plus psychologique, sans définir la personne de façon définitive.';
 
   @override
-  String get psychCueSerenity => 'Serenite';
+  String get psychCueSerenity => 'Sérénité';
 
   @override
-  String get psychCueSerenityDetail => 'Le geste parait bien regule, avec une charge contenue et une continuite assez ordonnee.';
+  String get psychCueSerenityDetail => 'Le geste paraît bien régulé, avec une charge contenue et une continuité assez ordonnée.';
 
   @override
   String get psychCueActivation => 'Activation';
 
   @override
-  String get psychCueActivationDetail => 'L\'energie est presente sans etre extreme ; l\'echantillon doit etre lu selon le contexte et le moment.';
+  String get psychCueActivationDetail => 'L’énergie est présente sans être extrême ; l’échantillon doit être lu selon le contexte et le moment.';
 
   @override
   String get psychCueStress => 'Stress';
 
   @override
-  String get psychCueStressDetail => 'Une pression ou une fragmentation plus elevee peut accompagner tension et surcharge situationnelle.';
+  String get psychCueStressDetail => 'Une pression ou une fragmentation plus élevée peut accompagner tension et surcharge liées à la situation.';
 
   @override
-  String get psychCueStability => 'Stabilite';
+  String get psychCueStability => 'Stabilité';
 
   @override
-  String get psychCueStabilityDetail => 'La ligne et les proportions restent assez coherentes, ce qui suggere un geste plus stable.';
+  String get psychCueStabilityDetail => 'La ligne et les proportions restent assez cohérentes, ce qui suggère un geste plus stable.';
 
   @override
-  String get psychCueSensitivity => 'Sensibilite';
+  String get psychCueSensitivity => 'Sensibilité';
 
   @override
-  String get psychCueSensitivityDetail => 'De petites oscillations du geste peuvent refleter une reactivite au contexte ou une variabilite du moment.';
+  String get psychCueSensitivityDetail => 'De petites oscillations du geste peuvent refléter une réactivité au contexte ou une variabilité du moment.';
 
   @override
-  String get psychCueDiscontinuity => 'Discontinuite';
+  String get psychCueDiscontinuity => 'Discontinuité';
 
   @override
-  String get psychCueDiscontinuityDetail => 'Des ecarts plus marques du geste peuvent indiquer un echantillon moins regulier.';
+  String get psychCueDiscontinuityDetail => 'Des écarts plus marqués du geste peuvent indiquer un tracé moins régulier.';
 
   @override
-  String get psychCueFluidity => 'Fluidite';
+  String get psychCueFluidity => 'Fluidité';
 
   @override
-  String get psychCueFluidityDetail => 'La sequence d\'ecriture parait assez continue et peu coupee.';
+  String get psychCueFluidityDetail => 'L’enchaînement de l’écriture paraît assez continu et peu interrompu.';
 
   @override
-  String get psychCueVariability => 'Variabilite';
+  String get psychCueVariability => 'Variabilité';
 
   @override
-  String get psychCueVariabilityDetail => 'Le rythme alterne entre des passages plus continus et d\'autres plus controles ou segmentes.';
+  String get psychCueVariabilityDetail => 'Le rythme alterne entre des passages plus continus et d’autres plus contrôlés ou segmentés.';
 
   @override
   String get psychCueFragmentation => 'Fragmentation';
 
   @override
-  String get psychCueFragmentationDetail => 'Le rythme parait plus interrompu ou casse, avec une continuite motrice plus faible.';
+  String get psychCueFragmentationDetail => 'Le rythme paraît plus interrompu ou haché, avec une continuité motrice plus faible.';
 
   @override
-  String get metricBaselineName => 'Angle de baseline';
+  String get metricBaselineName => 'Angle de la ligne de base';
 
   @override
-  String get metricBaselineExplanation => 'Mesure la stabilite de ligne et la derive directionnelle de l\'echantillon.';
+  String get metricBaselineExplanation => 'Mesure la stabilité de la ligne et la dérive de direction dans l’échantillon.';
 
   @override
-  String get metricBaselineRule => 'Regle signal: Vert <= 4.0°, Orange <= 8.1°, Rouge > 8.1°.';
+  String get metricBaselineRule => 'Règle du feu : Vert ≤ 4,0°, Orange ≤ 8,1°, Rouge > 8,1°.';
 
   @override
-  String get metricSlantName => 'Angle d\'inclinaison';
+  String get metricSlantName => 'Angle d’inclinaison';
 
   @override
-  String get metricSlantExplanation => 'Capte l\'ouverture emotionnelle versus un style de communication plus defensif.';
+  String get metricSlantExplanation => 'Reflète l’ouverture émotionnelle par rapport à un style de communication plus défensif.';
 
   @override
-  String get metricSlantRule => 'Regle signal: Vert <= 11.3°, Orange <= 18.0°, Rouge > 18.0°.';
+  String get metricSlantRule => 'Règle du feu : Vert ≤ 11,3°, Orange ≤ 18,0°, Rouge > 18,0°.';
 
   @override
   String get metricPressureName => 'Indice de pression';
 
   @override
-  String get metricPressureExplanation => 'Estime la force expressive via densite et obscurite du trait.';
+  String get metricPressureExplanation => 'Estime la force expressive à partir de la densité et de l’intensité du trait.';
 
   @override
-  String get metricPressureRule => 'Regle signal: Vert 0.38-0.68, Orange 0.28-0.78, Rouge hors plage.';
+  String get metricPressureRule => 'Règle du feu : Vert 0,38–0,68, Orange 0,28–0,78, Rouge hors plage.';
 
   @override
-  String get metricSpacingName => 'Ratio d\'espacement';
+  String get metricSpacingName => 'Rapport d’espacement';
 
   @override
-  String get metricSpacingExplanation => 'Mesure l\'equilibre moyen des espaces entre groupes de traits.';
+  String get metricSpacingExplanation => 'Mesure l’équilibre moyen des espaces entre groupes de traits.';
 
   @override
-  String get metricSpacingRule => 'Regle signal: Vert 0.89-1.48, Orange 0.66-1.82, Rouge hors plage.';
+  String get metricSpacingRule => 'Règle du feu : Vert 0,89–1,48, Orange 0,66–1,82, Rouge hors plage.';
 
   @override
   String get metricSizeVarianceName => 'Variance de taille';
 
   @override
-  String get metricSizeVarianceExplanation => 'Reflete la coherence de hauteur des lettres et du rythme visuel.';
+  String get metricSizeVarianceExplanation => 'Reflète la constance de la hauteur des lettres et du rythme visuel.';
 
   @override
-  String get metricSizeVarianceRule => 'Regle signal: Vert <= 0.38, Orange <= 0.59, Rouge > 0.59.';
+  String get metricSizeVarianceRule => 'Règle du feu : Vert ≤ 0,38, Orange ≤ 0,59, Rouge > 0,59.';
 
   @override
-  String get metricPenLiftsName => 'Leves de stylo';
+  String get metricPenLiftsName => 'Levers de stylo';
 
   @override
-  String get metricPenLiftsExplanation => 'Approxime le caractere segmente ou continu de la sequence motrice.';
+  String get metricPenLiftsExplanation => 'Estime à quel point l’enchaînement moteur paraît segmenté ou continu.';
 
   @override
-  String get metricPenLiftsRule => 'Regle signal: Vert <= 0.41, Orange <= 0.63, Rouge > 0.63.';
+  String get metricPenLiftsRule => 'Règle du feu : Vert ≤ 0,41, Orange ≤ 0,63, Rouge > 0,63.';
 
   @override
-  String get qualityGateTitle => 'Controle qualite de capture';
+  String get qualityGateTitle => 'Contrôle de qualité de la capture';
 
   @override
-  String get qualityGateBody => 'Certaines conditions de capture reduisent la fiabilite. Ameliorez la photo avant d\'interpreter les details.';
+  String get qualityGateBody => 'Certaines conditions de capture réduisent la fiabilité. Améliorez la photo avant de vous fier aux détails.';
 
   @override
   String qualityGateScoreLine(Object percent) {
-    return 'Qualite de capture: $percent%';
+    return 'Qualité de la capture : $percent %';
   }
 
   @override
-  String get qualityHintCoverageLow => 'La zone d\'ecriture est trop petite dans le cadrage.';
+  String get qualityHintCoverageLow => 'La zone d’écriture est trop petite dans le cadre.';
 
   @override
-  String get qualityHintContrastLow => 'Contraste faible: augmentez la lumiere et evitez les ombres.';
+  String get qualityHintContrastLow => 'Contraste faible : augmentez la lumière et évitez les ombres.';
 
   @override
-  String get qualityHintSharpnessLow => 'Image peu nette: stabilisez la camera et refaites la mise au point.';
+  String get qualityHintSharpnessLow => 'Image peu nette : stabilisez l’appareil et refaites la mise au point.';
 
   @override
-  String get qualityHintGeneric => 'Un ou plusieurs facteurs qualite sont sous le niveau optimal.';
+  String get qualityHintGeneric => 'Un ou plusieurs facteurs de qualité sont en dessous du niveau optimal.';
 
   @override
-  String get qualityRetakeHint => 'Conseil: reprenez de plus pres avec lumiere uniforme et sans reflets.';
+  String get qualityRetakeHint => 'Conseil : reprenez la photo de plus près, avec une lumière uniforme et sans reflets.';
 
   @override
-  String get scienceRefsTitle => 'References scientifiques';
+  String get scienceRefsTitle => 'Références scientifiques';
 
   @override
-  String get scienceRefsDisclaimer => 'Sources primaires sur trois plans : limites de la graphologie de personnalite, marqueurs graphomoteurs dans des contextes motrices-cognitifs et benefices modestes possibles de l\'ecriture expressive. Elles ne valident ni diagnostic ni profil psychologique individuel a partir d\'un seul echantillon.';
+  String get scienceRefsDisclaimer => 'Sources primaires dans trois domaines : limites de la graphologie de la personnalité, marqueurs graphomoteurs dans des contextes moteurs et cognitifs, et bénéfices modestes possibles de l’écriture expressive. Elles ne valident ni diagnostic ni profil psychologique individuel à partir d’un seul échantillon.';
 
   @override
   String get openSource => 'Ouvrir la source';
 
   @override
-  String get freeProTeaserTitle => 'Vous voulez l\'analyse detaillee complete ?';
-
-  @override
-  String freeProTeaserBody(Object price) {
-    return 'Debloquez Pro pour obtenir une lecture exploratoire plus detaillee, tous les marqueurs quantitatifs et un resultat sans pub pour $price.';
-  }
-
-  @override
-  String get freeProTeaserButton => 'Voir l\'offre Pro';
-
-  @override
-  String proMoreIndicatorsHint(Object count) {
-    return 'Fonctions Pro : debloquez $count indicateurs supplementaires et l\'analyse detaillee complete.';
-  }
-
-  @override
-  String get errorUnsupportedImageFormat => 'Format d\'image non pris en charge.';
+  String get errorUnsupportedImageFormat => 'Format d’image non pris en charge.';
 
   @override
   String get errorImageTooSmall => 'Image trop petite. Prenez une photo plus proche et plus nette.';
 
   @override
-  String get errorNotEnoughHandwriting => 'Ecriture insuffisante detectee. Reessayez avec un meilleur cadrage.';
+  String get errorNotEnoughHandwriting => 'Écriture insuffisante détectée. Réessayez avec un meilleur cadrage.';
 
   @override
-  String get errorHandwritingRequired => 'Photographiez un texte ecrit a la main. Reessayez.';
-
-  @override
-  String get tabFree => 'Gratuit';
-
-  @override
-  String get tabPro => 'Pro';
+  String get errorHandwritingRequired => 'Photographiez un texte écrit à la main, puis réessayez.';
 
   @override
   String get tabShare => 'Partager';
 
   @override
-  String get legendTitle => 'Legende psychologique du feu tricolore';
+  String get legendTitle => 'Légende psychologique du feu tricolore';
 
   @override
-  String get legendBody => 'Vert : motif plus regulier et moins charge.\nOrange : variabilite et tension a contextualiser.\nRouge : plus grande discontinuite ou charge graphique ; pas un diagnostic.';
+  String get legendBody => 'Vert : tracé plus régulier et moins chargé.\nOrange : variabilité et tension à mettre en contexte.\nRouge : discontinuité ou charge graphique plus importante ; pas un diagnostic.';
 
   @override
-  String get unlockFullPsychProfile => 'Debloquer la lecture detaillee';
+  String get sharePanelText => 'Partagez sur WhatsApp, Telegram, TikTok, Instagram, Facebook ou via le menu de partage du système.';
 
   @override
-  String get unlockFullPsychProfileBody => 'Vous avez deja termine l\'analyse. Debloquez une lecture exploratoire plus detaillee, la signification du feu tricolore et tous les marqueurs quantitatifs.';
+  String get openPrivacyDisclaimer => 'Ouvrir confidentialité et avertissement';
 
   @override
-  String get valuePsychReport => 'Rapport exploratoire detaille';
+  String get policyTitle => 'Confidentialité et avertissement';
 
   @override
-  String get valueRiskMarkers => 'Marqueurs de risque potentiels';
-
-  @override
-  String get valueNoAdsThisResult => 'Sans publicites pour ce resultat';
-
-  @override
-  String get processing => 'Traitement...';
-
-  @override
-  String unlockProForPrice(Object price) {
-    return 'Debloquer Pro pour $price';
-  }
-
-  @override
-  String get storeSetupPending => 'Configuration du produit boutique en attente.';
-
-  @override
-  String get sharePanelText => 'Partagez sur WhatsApp, Telegram, TikTok, Instagram, Facebook ou via le partage systeme.';
-
-  @override
-  String get openPrivacyDisclaimer => 'Ouvrir confidentialite et avertissement';
-
-  @override
-  String get policyTitle => 'Confidentialite et Avertissement';
-
-  @override
-  String get policyBody => 'Mise a jour : 4 mars 2026\n\n1) Finalite et base legale\nUsage educatif uniquement. Le traitement repose sur le consentement explicite (RGPD Art. 6(1)(a) et, si applicable, Art. 9(2)(a)).\n\n2) Minimisation des donnees\nCamera en direct uniquement. Pas de galerie ni de fichier. Les photos temporaires sont supprimees dans la mesure du possible. Les principes de minimisation et de limitation de finalite sont appliques (RGPD Art. 5 et Art. 25).\n\n3) Limites du profilage\nN\'utilisez pas cette application pour des decisions d\'embauche, de credit, d\'assurance, juridiques ou a fort impact. Aucune decision ne doit etre prise uniquement sur cette sortie automatisee (RGPD Art. 22).\n\n4) Traitement par des tiers\nLe mode gratuit utilise des SDK publicitaires. Le debloquage Pro utilise la facturation du store. Les fournisseurs peuvent traiter des identifiants appareil/transaction.\n\n5) Transparence\nLes utilisateurs sont informes qu\'ils interagissent avec du contenu genere par IA (AI Act Art. 50, principe de transparence).\n\n6) Limites d\'usage interdit\nL\'application ne doit pas etre utilisee a des fins manipulatoires ou nuisibles de type social scoring (AI Act Art. 5, pratiques interdites).\n\n7) Droits des utilisateurs\nLes utilisateurs peuvent retirer leur consentement a tout moment depuis ce panneau. Les obligations d\'information et les droits doivent figurer dans l\'avis de confidentialite du store (RGPD Art. 13 et Arts. 15-17).\n\n8) Avertissement medical\nAucun diagnostic medical ou clinique n\'est fourni. Un resultat rouge indique des marqueurs de risque potentiels, pas un trouble confirme.\n\n9) Note de conformite\nCe texte in-app ne constitue pas un conseil juridique. Effectuez une revision juridique complete avant publication.';
+  String get policyBody => 'Mise à jour : 22 décembre 2026\n\n1) Finalité et base juridique\nUsage éducatif uniquement. Le traitement repose sur le consentement explicite (RGPD art. 6, par. 1, a) et, le cas échéant, art. 9, par. 2, a)).\n\n2) Minimisation des données\nCaméra en direct uniquement. Ni galerie ni fichiers. L’analyse a lieu sur l’appareil et les photos temporaires sont supprimées dans la mesure du possible. Les principes de minimisation et de limitation des finalités sont appliqués (RGPD art. 5 et art. 25).\n\n3) Limites du profilage\nN’utilisez pas cette application pour des décisions d’embauche, de crédit, d’assurance, juridiques ou à fort impact. Aucune décision ne doit reposer uniquement sur ce résultat automatisé (RGPD art. 22).\n\n4) Tiers et paiements\nL’application n’affiche aucune publicité et n’utilise aucun identifiant publicitaire. Les contributions volontaires sont traitées par Google Play Billing : Google peut traiter des identifiants d’appareil et de transaction selon sa propre politique de confidentialité. Une contribution ne débloque aucune fonction.\n\n5) Transparence\nLes utilisateurs sont informés qu’ils interagissent avec du contenu généré par IA (AI Act art. 50, principe de transparence).\n\n6) Usages interdits\nL’application ne doit pas être utilisée à des fins manipulatrices ou nuisibles de type notation sociale (AI Act art. 5, pratiques interdites).\n\n7) Droits des utilisateurs\nVous pouvez retirer votre consentement à tout moment depuis ce panneau. Les obligations d’information et les droits figurent aussi dans la politique de confidentialité publique (RGPD art. 13 et art. 15 à 17).\n\n8) Avertissement médical\nAucun diagnostic médical ou clinique n’est fourni. Un résultat rouge indique des marqueurs de risque possibles, pas un trouble confirmé.';
 
   @override
   String get withdrawConsent => 'Retirer le consentement';
 
   @override
-  String get keepDisabled => 'Laisser desactive';
+  String get keepDisabled => 'Laisser désactivé';
 
   @override
   String get accept => 'Accepter';
 
   @override
-  String get signalBalance => 'Equilibre';
+  String get signalBalance => 'Équilibre';
 
   @override
-  String get signalVulnerability => 'Vulnerabilite';
+  String get signalVulnerability => 'Vulnérabilité';
 
   @override
-  String get signalPotentialPathology => 'Charge elevee';
+  String get signalPotentialPathology => 'Charge élevée';
 
   @override
-  String get overallGreenTitle => 'PROFIL VERT - Echantillon plus regulier';
+  String get overallGreenTitle => 'PROFIL VERT – Échantillon plus régulier';
 
   @override
-  String get overallOrangeTitle => 'PROFIL ORANGE - Variabilite et tension';
+  String get overallOrangeTitle => 'PROFIL ORANGE – Variabilité et tension';
 
   @override
-  String get overallRedTitle => 'PROFIL ROUGE - Charge ou discontinuite';
-
-  @override
-  String get proUnlockedFullDataAvailable => 'Pro debloque. Donnees completes disponibles.';
-
-  @override
-  String get storeProductUnavailableNow => 'Produit boutique indisponible.';
+  String get overallRedTitle => 'PROFIL ROUGE – Charge ou discontinuité';
 
   @override
   String get whatsappLabel => 'WhatsApp';
@@ -542,4 +466,61 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get moreLabel => 'Plus';
+
+  @override
+  String homeIntro(Object price) {
+    return 'Gratuit et sans publicité : le rapport complet est pour tout le monde. Toutes les 3 analyses, vous pouvez laisser une contribution volontaire de $price pour soutenir le développement.';
+  }
+
+  @override
+  String get trustNoAds => 'Sans publicité';
+
+  @override
+  String get supportTooltip => 'Soutenir l’application';
+
+  @override
+  String get contributionTitle => 'Soutenir HandwritingAnalysis';
+
+  @override
+  String contributionBody(Object price) {
+    return 'L’application est gratuite, sans publicité et entièrement débloquée. Si elle vous est utile, vous pouvez laisser une contribution volontaire de $price. Elle est facultative et ne débloque rien de plus.';
+  }
+
+  @override
+  String contributionButton(Object price) {
+    return 'Contribuer $price';
+  }
+
+  @override
+  String get contributionNotNow => 'Pas maintenant';
+
+  @override
+  String get contributionThanks => 'Merci pour votre soutien !';
+
+  @override
+  String get contributionUnavailable => 'Les contributions ne sont pas disponibles pour le moment. Réessayez plus tard.';
+
+  @override
+  String get contributionPending => 'Paiement en attente : Google Play le confirmera sous peu.';
+
+  @override
+  String get tabSummary => 'Résumé';
+
+  @override
+  String get tabDetails => 'Détails';
+
+  @override
+  String get seeAllMetrics => 'Voir toutes les mesures';
+
+  @override
+  String get errorAnalysisFailed => 'L’analyse a échoué. Reprenez la photo et réessayez.';
+
+  @override
+  String get cameraUnavailable => 'Caméra indisponible. Vérifiez l’autorisation de l’appareil photo dans les réglages du système.';
+
+  @override
+  String get linkOpenFailed => 'Impossible d’ouvrir le lien.';
+
+  @override
+  String get shareFailed => 'Le partage n’est pas disponible pour le moment.';
 }

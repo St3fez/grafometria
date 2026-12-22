@@ -33,11 +33,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analyzingPreparingResultPopup => 'Analyzing handwriting and preparing result popup...';
 
   @override
-  String freeModeSummary(Object price) {
-    return 'Free mode: ad-supported basic profile. Pro mode: full report for $price.';
-  }
-
-  @override
   String get headerSubtitle => 'Live camera analysis. Modern popup result with clear traffic-light indicators.';
 
   @override
@@ -71,39 +66,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noCaptureYet => 'No capture yet. Use live camera.';
 
   @override
-  String get resultPopupReadyTitle => 'Your result popup is ready';
+  String get resultPopupReadyTitle => 'Your result is ready';
 
   @override
-  String get proPopupReadyTitle => 'Your Pro popup report is ready';
+  String get resultPopupBody => 'Open the result for the summary, all metrics and sharing options.';
 
   @override
-  String get resultPopupBody => 'Open the tabbed popup for Free, Pro and Share sections.';
-
-  @override
-  String get openResultPopup => 'Open Result Popup';
+  String get openResultPopup => 'Open result';
 
   @override
   String get share => 'Share';
 
   @override
-  String get purchaseStreamError => 'Purchase stream error.';
-
-  @override
-  String storeProductUnavailable(Object productId) {
-    return 'Store product unavailable. Configure \"$productId\" first.';
-  }
-
-  @override
   String get openingSecureCheckout => 'Opening secure checkout...';
 
   @override
-  String get proReportUnlocked => 'Pro report unlocked.';
+  String get purchaseFailed => 'Payment not completed.';
 
   @override
-  String get purchaseFailed => 'Purchase failed.';
-
-  @override
-  String get purchaseCanceled => 'Purchase canceled.';
+  String get purchaseCanceled => 'Payment canceled.';
 
   @override
   String get privacyAccepted => 'Privacy and disclaimer accepted.';
@@ -121,9 +102,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareDetailedMetricsHeader => 'Detailed metrics:';
-
-  @override
-  String get shareProHint => 'Pro unlock reveals full quantitative details.';
 
   @override
   String get shareTryApp => 'Try HandwritingAnalysis.';
@@ -412,22 +390,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openSource => 'Open source';
 
   @override
-  String get freeProTeaserTitle => 'Want the full detailed analysis?';
-
-  @override
-  String freeProTeaserBody(Object price) {
-    return 'Unlock Pro to access a more detailed exploratory reading, all quantitative markers, and an ad-free result at $price.';
-  }
-
-  @override
-  String get freeProTeaserButton => 'See Pro offer';
-
-  @override
-  String proMoreIndicatorsHint(Object count) {
-    return 'Pro functions: unlock $count additional indicators and full detailed analysis.';
-  }
-
-  @override
   String get errorUnsupportedImageFormat => 'Unsupported image format.';
 
   @override
@@ -440,12 +402,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorHandwritingRequired => 'Photograph handwritten text. Retry.';
 
   @override
-  String get tabFree => 'Free';
-
-  @override
-  String get tabPro => 'Pro';
-
-  @override
   String get tabShare => 'Share';
 
   @override
@@ -453,32 +409,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legendBody => 'Green: more regular and less loaded pattern.\nOrange: variability and tension to contextualize.\nRed: greater discontinuity or graphic load; not a diagnosis.';
-
-  @override
-  String get unlockFullPsychProfile => 'Unlock the detailed reading';
-
-  @override
-  String get unlockFullPsychProfileBody => 'You already completed analysis. Unlock a more detailed exploratory reading, semaforo meaning, and full quantitative markers.';
-
-  @override
-  String get valuePsychReport => 'Detailed exploratory report';
-
-  @override
-  String get valueRiskMarkers => 'Potential risk markers';
-
-  @override
-  String get valueNoAdsThisResult => 'No ads for this result';
-
-  @override
-  String get processing => 'Processing...';
-
-  @override
-  String unlockProForPrice(Object price) {
-    return 'Unlock Pro for $price';
-  }
-
-  @override
-  String get storeSetupPending => 'Store product setup pending.';
 
   @override
   String get sharePanelText => 'Share on WhatsApp, Telegram, TikTok, Instagram, Facebook or system share.';
@@ -490,7 +420,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get policyTitle => 'Privacy and Disclaimer';
 
   @override
-  String get policyBody => 'Updated: March 4, 2026\n\n1) Purpose and legal basis\nEducational use only. Processing is based on explicit consent (GDPR Art. 6(1)(a) and, where applicable, Art. 9(2)(a)).\n\n2) Data minimization\nLive camera only. No gallery/file intake. Temporary photos are deleted on a best-effort basis. Data-minimization and purpose-limitation principles are applied (GDPR Art. 5 and Art. 25).\n\n3) Profiling limits\nDo not use this app for hiring, credit, insurance, legal or high-impact decisions. No decision should be made solely on this automated output (GDPR Art. 22).\n\n4) Third-party processing\nFree mode uses ad SDKs. Pro unlock uses store billing. Providers may process device/transaction identifiers.\n\n5) Transparency\nUsers are informed that they are interacting with AI-generated content (AI Act Art. 50 transparency principle).\n\n6) Prohibited-use boundaries\nThe app must not be used for manipulative or harmful social-scoring-like uses (AI Act Art. 5 prohibited practices).\n\n7) User rights\nUsers can withdraw consent at any time from this panel. Information duties and rights should be reflected in store-facing privacy notice (GDPR Art. 13 and Arts. 15-17).\n\n8) Medical disclaimer\nNo medical or clinical diagnosis is provided. A red result indicates potential risk markers, not a confirmed disorder.\n\n9) Compliance note\nThis in-app text is not legal advice. Complete legal review before public release.';
+  String get policyBody => 'Updated: December 22, 2026\n\n1) Purpose and legal basis\nEducational use only. Processing is based on explicit consent (GDPR Art. 6(1)(a) and, where applicable, Art. 9(2)(a)).\n\n2) Data minimization\nLive camera only. No gallery/file intake. The analysis runs on the device and temporary photos are deleted on a best-effort basis. Data-minimization and purpose-limitation principles are applied (GDPR Art. 5 and Art. 25).\n\n3) Profiling limits\nDo not use this app for hiring, credit, insurance, legal or high-impact decisions. No decision should be made solely on this automated output (GDPR Art. 22).\n\n4) Third parties and payments\nThe app shows no advertising and uses no advertising identifiers. Voluntary contributions are processed by Google Play Billing: Google may process device and transaction identifiers under its own privacy policy. A contribution unlocks no features.\n\n5) Transparency\nUsers are informed that they are interacting with AI-generated content (AI Act Art. 50 transparency principle).\n\n6) Prohibited-use boundaries\nThe app must not be used for manipulative or harmful social-scoring-like uses (AI Act Art. 5 prohibited practices).\n\n7) User rights\nUsers can withdraw consent at any time from this panel. Information duties and rights should be reflected in store-facing privacy notice (GDPR Art. 13 and Arts. 15-17).\n\n8) Medical disclaimer\nNo medical or clinical diagnosis is provided. A red result indicates potential risk markers, not a confirmed disorder.';
 
   @override
   String get withdrawConsent => 'Withdraw consent';
@@ -520,12 +450,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get overallRedTitle => 'RED PROFILE - Load or discontinuity';
 
   @override
-  String get proUnlockedFullDataAvailable => 'Pro unlocked. Full data available.';
-
-  @override
-  String get storeProductUnavailableNow => 'Store product unavailable.';
-
-  @override
   String get whatsappLabel => 'WhatsApp';
 
   @override
@@ -542,4 +466,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreLabel => 'More';
+
+  @override
+  String homeIntro(Object price) {
+    return 'Free and ad-free: the full report is for everyone. Every 3 analyses you can leave an optional $price contribution to support development.';
+  }
+
+  @override
+  String get trustNoAds => 'No ads';
+
+  @override
+  String get supportTooltip => 'Support the app';
+
+  @override
+  String get contributionTitle => 'Support HandwritingAnalysis';
+
+  @override
+  String contributionBody(Object price) {
+    return 'The app is free, ad-free and fully unlocked. If you find it useful, you can leave a voluntary contribution of $price. It is optional and unlocks nothing extra.';
+  }
+
+  @override
+  String contributionButton(Object price) {
+    return 'Contribute $price';
+  }
+
+  @override
+  String get contributionNotNow => 'Not now';
+
+  @override
+  String get contributionThanks => 'Thank you for your support!';
+
+  @override
+  String get contributionUnavailable => 'Contributions are not available right now. Try again later.';
+
+  @override
+  String get contributionPending => 'Payment pending: Google Play will confirm it shortly.';
+
+  @override
+  String get tabSummary => 'Summary';
+
+  @override
+  String get tabDetails => 'Details';
+
+  @override
+  String get seeAllMetrics => 'See all metrics';
+
+  @override
+  String get errorAnalysisFailed => 'Analysis failed. Retake the photo and try again.';
+
+  @override
+  String get cameraUnavailable => 'Camera not available. Check the camera permission in system settings.';
+
+  @override
+  String get linkOpenFailed => 'Unable to open the link.';
+
+  @override
+  String get shareFailed => 'Sharing is not available right now.';
 }

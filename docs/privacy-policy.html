@@ -26,7 +26,7 @@
           HandwritingAnalysis is designed with data minimization: live camera
           intake, local analysis flow, and user-controlled sharing.
         </p>
-        <p class="meta">Last updated: October 12, 2026</p>
+        <p class="meta">Last updated: December 22, 2026</p>
       </section>
 
       <section class="card section">
@@ -88,12 +88,24 @@
               </td>
             </tr>
             <tr>
-              <td>Purchase signals (third party)</td>
+              <td>Scan counter</td>
               <td>
-                Pro unlock billing via Google Play. The app shows no ads.
+                A local count of completed analyses, used only to show the
+                optional contribution request every 3 analyses.
               </td>
               <td>
-                According to third-party provider policies and local laws.
+                Until app data is cleared or the app is uninstalled.
+              </td>
+            </tr>
+            <tr>
+              <td>Voluntary contribution (optional)</td>
+              <td>
+                If you choose to contribute, payment is handled by Google Play
+                Billing. The developer does not receive your payment card
+                details.
+              </td>
+              <td>
+                According to Google Play policies and local laws.
               </td>
             </tr>
             <tr>
@@ -118,6 +130,7 @@
           <li>No account registration required by this app.</li>
           <li>No cloud backup of handwriting photos by this app.</li>
           <li>No biometric identification and no identity verification logic.</li>
+          <li>No advertising, no ad SDKs and no advertising identifier.</li>
         </ul>
       </section>
 
@@ -125,14 +138,15 @@
         <h2>4) Purpose and legal basis</h2>
         <ul class="list">
           <li>Provide educational handwriting analysis features.</li>
-          <li>Process Pro purchase requests.</li>
+          <li>Process optional voluntary contributions through Google Play.</li>
           <li>Keep basic app settings and consent preferences.</li>
         </ul>
         <p>
           Where GDPR applies, processing is based on:
           <strong>consent</strong> for camera/analysis workflow and policy
-          acceptance; and <strong>contract necessity</strong> for paid Pro
-          unlock transaction handling.
+          acceptance; and <strong>contract necessity</strong> for handling an
+          optional contribution you choose to make. A contribution does not
+          unlock any feature: the full analysis is free for everyone.
         </p>
       </section>
 
@@ -140,7 +154,14 @@
         <h2>5) Third-party services</h2>
         <ul class="list">
           <li>
-            Google Play Billing:
+            Google ML Kit text recognition (runs on-device, used to reject
+            printed text):
+            <a href="https://policies.google.com/privacy" rel="noopener"
+              >Google Privacy Policy</a
+            >
+          </li>
+          <li>
+            Google Play Billing (voluntary contributions only):
             <a href="https://payments.google.com/" rel="noopener"
               >Google Payments</a
             >

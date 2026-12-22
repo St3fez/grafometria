@@ -33,11 +33,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get analyzingPreparingResultPopup => 'Analisi della scrittura e preparazione del popup risultato...';
 
   @override
-  String freeModeSummary(Object price) {
-    return 'Modalità Free: profilo base con pubblicità. Modalità Pro: report completo a $price.';
-  }
-
-  @override
   String get headerSubtitle => 'Analisi con fotocamera live. Risultato moderno in popup con indicatori semaforici chiari.';
 
   @override
@@ -71,39 +66,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noCaptureYet => 'Nessuna acquisizione. Usa la fotocamera live.';
 
   @override
-  String get resultPopupReadyTitle => 'Il tuo popup risultato è pronto';
+  String get resultPopupReadyTitle => 'Il tuo risultato è pronto';
 
   @override
-  String get proPopupReadyTitle => 'Il tuo report Pro in popup è pronto';
+  String get resultPopupBody => 'Apri il risultato per riepilogo, tutte le metriche e condivisione.';
 
   @override
-  String get resultPopupBody => 'Apri il popup a schede Free, Pro e Share.';
-
-  @override
-  String get openResultPopup => 'Apri Popup Risultato';
+  String get openResultPopup => 'Apri risultato';
 
   @override
   String get share => 'Condividi';
 
   @override
-  String get purchaseStreamError => 'Errore nello stream acquisti.';
-
-  @override
-  String storeProductUnavailable(Object productId) {
-    return 'Prodotto store non disponibile. Configura prima \"$productId\".';
-  }
-
-  @override
   String get openingSecureCheckout => 'Apertura checkout sicuro...';
 
   @override
-  String get proReportUnlocked => 'Report Pro sbloccato.';
+  String get purchaseFailed => 'Pagamento non completato.';
 
   @override
-  String get purchaseFailed => 'Acquisto non riuscito.';
-
-  @override
-  String get purchaseCanceled => 'Acquisto annullato.';
+  String get purchaseCanceled => 'Pagamento annullato.';
 
   @override
   String get privacyAccepted => 'Privacy e disclaimer accettati.';
@@ -121,9 +102,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shareDetailedMetricsHeader => 'Metriche dettagliate:';
-
-  @override
-  String get shareProHint => 'Lo sblocco Pro mostra tutti i dettagli quantitativi.';
 
   @override
   String get shareTryApp => 'Prova HandwritingAnalysis.';
@@ -412,22 +390,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get openSource => 'Apri fonte';
 
   @override
-  String get freeProTeaserTitle => 'Vuoi l\'analisi dettagliata completa?';
-
-  @override
-  String freeProTeaserBody(Object price) {
-    return 'Sblocca Pro per ottenere lettura esplorativa dettagliata, tutti i marcatori quantitativi e risultato senza pubblicità a $price.';
-  }
-
-  @override
-  String get freeProTeaserButton => 'Vai all\'offerta Pro';
-
-  @override
-  String proMoreIndicatorsHint(Object count) {
-    return 'Funzioni Pro: sblocca altri $count indicatori e analisi dettagliata completa.';
-  }
-
-  @override
   String get errorUnsupportedImageFormat => 'Formato immagine non supportato.';
 
   @override
@@ -440,12 +402,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get errorHandwritingRequired => 'Fotografa un testo scritto a mano! Riprova.';
 
   @override
-  String get tabFree => 'Gratis';
-
-  @override
-  String get tabPro => 'Pro';
-
-  @override
   String get tabShare => 'Condividi';
 
   @override
@@ -453,32 +409,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legendBody => 'Verde: pattern piu regolare e meno carico.\nArancione: variabilita e tensione da contestualizzare.\nRosso: maggiore discontinuita o carico grafico; non e diagnosi.';
-
-  @override
-  String get unlockFullPsychProfile => 'Sblocca la lettura dettagliata';
-
-  @override
-  String get unlockFullPsychProfileBody => 'Hai già completato l’analisi. Sblocca lettura esplorativa dettagliata, significato semaforo e tutti i marcatori quantitativi.';
-
-  @override
-  String get valuePsychReport => 'Lettura esplorativa dettagliata';
-
-  @override
-  String get valueRiskMarkers => 'Marcatori di rischio potenziale';
-
-  @override
-  String get valueNoAdsThisResult => 'Niente ads su questo risultato';
-
-  @override
-  String get processing => 'Elaborazione...';
-
-  @override
-  String unlockProForPrice(Object price) {
-    return 'Sblocca Pro a $price';
-  }
-
-  @override
-  String get storeSetupPending => 'Configurazione prodotto store in attesa.';
 
   @override
   String get sharePanelText => 'Condividi su WhatsApp, Telegram, TikTok, Instagram, Facebook o share di sistema.';
@@ -490,7 +420,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get policyTitle => 'Privacy e Disclaimer';
 
   @override
-  String get policyBody => 'Aggiornato: 4 marzo 2026\n\n1) Finalità e base giuridica\nUso esclusivamente divulgativo. Il trattamento si basa su consenso esplicito (GDPR Art. 6(1)(a) e, se applicabile, Art. 9(2)(a)).\n\n2) Minimizzazione dei dati\nSolo fotocamera live. Nessun accesso a galleria/file. Le foto temporanee sono eliminate in best-effort. Applicati i principi di minimizzazione e limitazione della finalità (GDPR Art. 5 e Art. 25).\n\n3) Limiti di profilazione\nNon usare l’app per assunzioni, credito, assicurazioni, ambito legale o decisioni ad alto impatto. Nessuna decisione deve basarsi solo su questo output automatizzato (GDPR Art. 22).\n\n4) Trattamenti di terze parti\nLa modalità Free usa SDK pubblicitari. Lo sblocco Pro usa billing dello store. I provider possono trattare identificativi dispositivo/transazione.\n\n5) Trasparenza\nGli utenti sono informati che interagiscono con contenuti generati da AI (principio di trasparenza AI Act Art. 50).\n\n6) Confini d’uso vietato\nL’app non deve essere usata per pratiche manipolative o simili al social scoring dannoso (AI Act Art. 5 pratiche vietate).\n\n7) Diritti utente\nL’utente può revocare il consenso in qualsiasi momento da questo pannello. Informative e diritti devono essere riportati anche nella privacy policy pubblica (GDPR Art. 13 e Artt. 15-17).\n\n8) Disclaimer medico\nNon viene fornita diagnosi medica o clinica. Un risultato rosso indica marcatori di rischio potenziale, non un disturbo confermato.\n\n9) Nota compliance\nQuesto testo in-app non costituisce consulenza legale. Prima del rilascio pubblico è necessaria revisione legale completa.';
+  String get policyBody => 'Aggiornato: 22 dicembre 2026\n\n1) Finalità e base giuridica\nUso esclusivamente divulgativo. Il trattamento si basa su consenso esplicito (GDPR Art. 6(1)(a) e, se applicabile, Art. 9(2)(a)).\n\n2) Minimizzazione dei dati\nSolo fotocamera live. Nessun accesso a galleria/file. L’analisi avviene sul dispositivo e le foto temporanee sono eliminate in best-effort. Applicati i principi di minimizzazione e limitazione della finalità (GDPR Art. 5 e Art. 25).\n\n3) Limiti di profilazione\nNon usare l’app per assunzioni, credito, assicurazioni, ambito legale o decisioni ad alto impatto. Nessuna decisione deve basarsi solo su questo output automatizzato (GDPR Art. 22).\n\n4) Terze parti e pagamenti\nL’app non mostra pubblicità e non usa identificativi pubblicitari. I contributi volontari sono gestiti da Google Play Billing: Google può trattare identificativi di dispositivo e transazione secondo la propria privacy policy. Un contributo non sblocca alcuna funzione.\n\n5) Trasparenza\nGli utenti sono informati che interagiscono con contenuti generati da AI (principio di trasparenza AI Act Art. 50).\n\n6) Confini d’uso vietato\nL’app non deve essere usata per pratiche manipolative o simili al social scoring dannoso (AI Act Art. 5 pratiche vietate).\n\n7) Diritti utente\nL’utente può revocare il consenso in qualsiasi momento da questo pannello. Informative e diritti devono essere riportati anche nella privacy policy pubblica (GDPR Art. 13 e Artt. 15-17).\n\n8) Disclaimer medico\nNon viene fornita diagnosi medica o clinica. Un risultato rosso indica marcatori di rischio potenziale, non un disturbo confermato.';
 
   @override
   String get withdrawConsent => 'Revoca consenso';
@@ -520,12 +450,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get overallRedTitle => 'PROFILO ROSSO - Carico o discontinuita';
 
   @override
-  String get proUnlockedFullDataAvailable => 'Pro sbloccato. Dati completi disponibili.';
-
-  @override
-  String get storeProductUnavailableNow => 'Prodotto store non disponibile.';
-
-  @override
   String get whatsappLabel => 'WhatsApp';
 
   @override
@@ -542,4 +466,61 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get moreLabel => 'Altro';
+
+  @override
+  String homeIntro(Object price) {
+    return 'Gratis e senza pubblicità: il report completo è per tutti. Ogni 3 analisi puoi lasciare un contributo volontario di $price per sostenere lo sviluppo.';
+  }
+
+  @override
+  String get trustNoAds => 'Nessuna pubblicità';
+
+  @override
+  String get supportTooltip => 'Sostieni l’app';
+
+  @override
+  String get contributionTitle => 'Sostieni HandwritingAnalysis';
+
+  @override
+  String contributionBody(Object price) {
+    return 'L’app è gratuita, senza pubblicità e tutta sbloccata. Se ti è utile, puoi lasciare un contributo volontario di $price. È facoltativo e non sblocca nulla in più.';
+  }
+
+  @override
+  String contributionButton(Object price) {
+    return 'Contribuisci $price';
+  }
+
+  @override
+  String get contributionNotNow => 'Non ora';
+
+  @override
+  String get contributionThanks => 'Grazie per il tuo sostegno!';
+
+  @override
+  String get contributionUnavailable => 'I contributi non sono disponibili in questo momento. Riprova più tardi.';
+
+  @override
+  String get contributionPending => 'Pagamento in attesa: Google Play lo confermerà a breve.';
+
+  @override
+  String get tabSummary => 'Riepilogo';
+
+  @override
+  String get tabDetails => 'Dettagli';
+
+  @override
+  String get seeAllMetrics => 'Vedi tutte le metriche';
+
+  @override
+  String get errorAnalysisFailed => 'Analisi non riuscita. Rifai la foto e riprova.';
+
+  @override
+  String get cameraUnavailable => 'Fotocamera non disponibile. Controlla il permesso fotocamera nelle impostazioni di sistema.';
+
+  @override
+  String get linkOpenFailed => 'Impossibile aprire il link.';
+
+  @override
+  String get shareFailed => 'Condivisione non disponibile al momento.';
 }

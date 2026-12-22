@@ -8,12 +8,6 @@
   "tickConsentBeforeContinuing": "Tick consent before continuing.",
   "consentSavedCameraEnabled": "Consent saved. Camera capture enabled.",
   "analyzingPreparingResultPopup": "Analyzing handwriting and preparing result popup...",
-  "freeModeSummary": "Free mode: ad-supported basic profile. Pro mode: full report for {price}.",
-  "@freeModeSummary": {
-    "placeholders": {
-      "price": {}
-    }
-  },
   "headerSubtitle": "Live camera analysis. Modern popup result with clear traffic-light indicators.",
   "captureLivePhoto": "Capture Live Photo",
   "trustLiveCameraOnly": "Live camera only",
@@ -25,22 +19,13 @@
   "readPolicy": "Read policy",
   "acceptAndContinue": "Accept and continue",
   "noCaptureYet": "No capture yet. Use live camera.",
-  "resultPopupReadyTitle": "Your result popup is ready",
-  "proPopupReadyTitle": "Your Pro popup report is ready",
-  "resultPopupBody": "Open the tabbed popup for Free, Pro and Share sections.",
-  "openResultPopup": "Open Result Popup",
+  "resultPopupReadyTitle": "Your result is ready",
+  "resultPopupBody": "Open the result for the summary, all metrics and sharing options.",
+  "openResultPopup": "Open result",
   "share": "Share",
-  "purchaseStreamError": "Purchase stream error.",
-  "storeProductUnavailable": "Store product unavailable. Configure \"{productId}\" first.",
-  "@storeProductUnavailable": {
-    "placeholders": {
-      "productId": {}
-    }
-  },
   "openingSecureCheckout": "Opening secure checkout...",
-  "proReportUnlocked": "Pro report unlocked.",
-  "purchaseFailed": "Purchase failed.",
-  "purchaseCanceled": "Purchase canceled.",
+  "purchaseFailed": "Payment not completed.",
+  "purchaseCanceled": "Payment canceled.",
   "privacyAccepted": "Privacy and disclaimer accepted.",
   "consentWithdrawn": "Consent withdrawn. Capture disabled.",
   "shareMyResult": "My HandwritingAnalysis result:",
@@ -52,7 +37,6 @@
     }
   },
   "shareDetailedMetricsHeader": "Detailed metrics:",
-  "shareProHint": "Pro unlock reveals full quantitative details.",
   "shareTryApp": "Try HandwritingAnalysis.",
   "graphometryResult": "HandwritingAnalysis Result",
   "reliabilityLine": "Reliability: {label} ({percent}%)",
@@ -193,46 +177,17 @@
   "scienceRefsTitle": "Scientific references",
   "scienceRefsDisclaimer": "Primary sources across three areas: limits of personality graphology, graphomotor markers in motor-cognitive settings, and modest potential benefits of expressive writing. They do not validate diagnosis or individual psychological profiling from a single sample.",
   "openSource": "Open source",
-  "freeProTeaserTitle": "Want the full detailed analysis?",
-  "freeProTeaserBody": "Unlock Pro to access a more detailed exploratory reading, all quantitative markers, and an ad-free result at {price}.",
-  "@freeProTeaserBody": {
-    "placeholders": {
-      "price": {}
-    }
-  },
-  "freeProTeaserButton": "See Pro offer",
-  "proMoreIndicatorsHint": "Pro functions: unlock {count} additional indicators and full detailed analysis.",
-  "@proMoreIndicatorsHint": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "errorUnsupportedImageFormat": "Unsupported image format.",
   "errorImageTooSmall": "Image too small. Capture a closer and sharper photo.",
   "errorNotEnoughHandwriting": "Not enough handwriting detected. Try with better framing.",
   "errorHandwritingRequired": "Photograph handwritten text. Retry.",
-  "tabFree": "Free",
-  "tabPro": "Pro",
   "tabShare": "Share",
   "legendTitle": "Psychological traffic-light legend",
   "legendBody": "Green: more regular and less loaded pattern.\nOrange: variability and tension to contextualize.\nRed: greater discontinuity or graphic load; not a diagnosis.",
-  "unlockFullPsychProfile": "Unlock the detailed reading",
-  "unlockFullPsychProfileBody": "You already completed analysis. Unlock a more detailed exploratory reading, semaforo meaning, and full quantitative markers.",
-  "valuePsychReport": "Detailed exploratory report",
-  "valueRiskMarkers": "Potential risk markers",
-  "valueNoAdsThisResult": "No ads for this result",
-  "processing": "Processing...",
-  "unlockProForPrice": "Unlock Pro for {price}",
-  "@unlockProForPrice": {
-    "placeholders": {
-      "price": {}
-    }
-  },
-  "storeSetupPending": "Store product setup pending.",
   "sharePanelText": "Share on WhatsApp, Telegram, TikTok, Instagram, Facebook or system share.",
   "openPrivacyDisclaimer": "Open privacy and disclaimer",
   "policyTitle": "Privacy and Disclaimer",
-  "policyBody": "Updated: March 4, 2026\n\n1) Purpose and legal basis\nEducational use only. Processing is based on explicit consent (GDPR Art. 6(1)(a) and, where applicable, Art. 9(2)(a)).\n\n2) Data minimization\nLive camera only. No gallery/file intake. Temporary photos are deleted on a best-effort basis. Data-minimization and purpose-limitation principles are applied (GDPR Art. 5 and Art. 25).\n\n3) Profiling limits\nDo not use this app for hiring, credit, insurance, legal or high-impact decisions. No decision should be made solely on this automated output (GDPR Art. 22).\n\n4) Third-party processing\nFree mode uses ad SDKs. Pro unlock uses store billing. Providers may process device/transaction identifiers.\n\n5) Transparency\nUsers are informed that they are interacting with AI-generated content (AI Act Art. 50 transparency principle).\n\n6) Prohibited-use boundaries\nThe app must not be used for manipulative or harmful social-scoring-like uses (AI Act Art. 5 prohibited practices).\n\n7) User rights\nUsers can withdraw consent at any time from this panel. Information duties and rights should be reflected in store-facing privacy notice (GDPR Art. 13 and Arts. 15-17).\n\n8) Medical disclaimer\nNo medical or clinical diagnosis is provided. A red result indicates potential risk markers, not a confirmed disorder.\n\n9) Compliance note\nThis in-app text is not legal advice. Complete legal review before public release.",
+  "policyBody": "Updated: December 22, 2026\n\n1) Purpose and legal basis\nEducational use only. Processing is based on explicit consent (GDPR Art. 6(1)(a) and, where applicable, Art. 9(2)(a)).\n\n2) Data minimization\nLive camera only. No gallery/file intake. The analysis runs on the device and temporary photos are deleted on a best-effort basis. Data-minimization and purpose-limitation principles are applied (GDPR Art. 5 and Art. 25).\n\n3) Profiling limits\nDo not use this app for hiring, credit, insurance, legal or high-impact decisions. No decision should be made solely on this automated output (GDPR Art. 22).\n\n4) Third parties and payments\nThe app shows no advertising and uses no advertising identifiers. Voluntary contributions are processed by Google Play Billing: Google may process device and transaction identifiers under its own privacy policy. A contribution unlocks no features.\n\n5) Transparency\nUsers are informed that they are interacting with AI-generated content (AI Act Art. 50 transparency principle).\n\n6) Prohibited-use boundaries\nThe app must not be used for manipulative or harmful social-scoring-like uses (AI Act Art. 5 prohibited practices).\n\n7) User rights\nUsers can withdraw consent at any time from this panel. Information duties and rights should be reflected in store-facing privacy notice (GDPR Art. 13 and Arts. 15-17).\n\n8) Medical disclaimer\nNo medical or clinical diagnosis is provided. A red result indicates potential risk markers, not a confirmed disorder.",
   "withdrawConsent": "Withdraw consent",
   "keepDisabled": "Keep disabled",
   "accept": "Accept",
@@ -242,13 +197,42 @@
   "overallGreenTitle": "GREEN PROFILE - More regular sample",
   "overallOrangeTitle": "ORANGE PROFILE - Variability and tension",
   "overallRedTitle": "RED PROFILE - Load or discontinuity",
-  "proUnlockedFullDataAvailable": "Pro unlocked. Full data available.",
-  "storeProductUnavailableNow": "Store product unavailable.",
   "whatsappLabel": "WhatsApp",
   "telegramLabel": "Telegram",
   "tiktokLabel": "TikTok",
   "instagramLabel": "Instagram",
   "facebookLabel": "Facebook",
-  "moreLabel": "More"
+  "moreLabel": "More",
+  "homeIntro": "Free and ad-free: the full report is for everyone. Every 3 analyses you can leave an optional {price} contribution to support development.",
+  "@homeIntro": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "trustNoAds": "No ads",
+  "supportTooltip": "Support the app",
+  "contributionTitle": "Support HandwritingAnalysis",
+  "contributionBody": "The app is free, ad-free and fully unlocked. If you find it useful, you can leave a voluntary contribution of {price}. It is optional and unlocks nothing extra.",
+  "@contributionBody": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "contributionButton": "Contribute {price}",
+  "@contributionButton": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "contributionNotNow": "Not now",
+  "contributionThanks": "Thank you for your support!",
+  "contributionUnavailable": "Contributions are not available right now. Try again later.",
+  "contributionPending": "Payment pending: Google Play will confirm it shortly.",
+  "tabSummary": "Summary",
+  "tabDetails": "Details",
+  "seeAllMetrics": "See all metrics",
+  "errorAnalysisFailed": "Analysis failed. Retake the photo and try again.",
+  "cameraUnavailable": "Camera not available. Check the camera permission in system settings.",
+  "linkOpenFailed": "Unable to open the link.",
+  "shareFailed": "Sharing is not available right now."
 }
-
