@@ -29,7 +29,7 @@ Android-first Flutter app for educational handwriting insights.
 ## Dependencies in Use
 - `image_picker` for live capture.
 - `google_mlkit_text_recognition` (on-device) to reject printed text.
-- `in_app_purchase` for the voluntary contribution.
+- `in_app_purchase` (^3.3.1, Google Play Billing Library 8 via `in_app_purchase_android` 0.5) for the voluntary contribution.
 - `google_fonts` for modern typography.
 - `flutter_localizations` + `intl` (SDK-pinned) for i18n.
 
