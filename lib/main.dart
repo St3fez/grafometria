@@ -1,22 +1,15 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'src/app.dart';
-import 'src/features/monetization/ad_unit_ids.dart';
 
-const _forceNoMonetizationForDebug = bool.fromEnvironment(
+/// Pass `--dart-define=FORCE_NO_MONETIZATION=true` to hide the voluntary
+/// contribution flow (for screenshots or store-less test builds).
+const _forceNoMonetization = bool.fromEnvironment(
   'FORCE_NO_MONETIZATION',
   defaultValue: false,
 );
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  if (!kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS) &&
-      AdUnitIds.shouldInitializeSdk) {
-    await MobileAds.instance.initialize();
-  }
-  runApp(GrafometriaApp(enableMonetization: !_forceNoMonetizationForDebug));
+  runApp(GrafometriaApp(enableMonetization: !_forceNoMonetization));
 }

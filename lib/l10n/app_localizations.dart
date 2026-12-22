@@ -149,12 +149,6 @@ abstract class AppLocalizations {
   /// **'Analyzing handwriting and preparing result popup...'**
   String get analyzingPreparingResultPopup;
 
-  /// No description provided for @freeModeSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Free mode: ad-supported basic profile. Pro mode: full report for {price}.'**
-  String freeModeSummary(Object price);
-
   /// No description provided for @headerSubtitle.
   ///
   /// In en, this message translates to:
@@ -224,25 +218,19 @@ abstract class AppLocalizations {
   /// No description provided for @resultPopupReadyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your result popup is ready'**
+  /// **'Your result is ready'**
   String get resultPopupReadyTitle;
-
-  /// No description provided for @proPopupReadyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your Pro popup report is ready'**
-  String get proPopupReadyTitle;
 
   /// No description provided for @resultPopupBody.
   ///
   /// In en, this message translates to:
-  /// **'Open the tabbed popup for Free, Pro and Share sections.'**
+  /// **'Open the result for the summary, all metrics and sharing options.'**
   String get resultPopupBody;
 
   /// No description provided for @openResultPopup.
   ///
   /// In en, this message translates to:
-  /// **'Open Result Popup'**
+  /// **'Open result'**
   String get openResultPopup;
 
   /// No description provided for @share.
@@ -251,40 +239,22 @@ abstract class AppLocalizations {
   /// **'Share'**
   String get share;
 
-  /// No description provided for @purchaseStreamError.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchase stream error.'**
-  String get purchaseStreamError;
-
-  /// No description provided for @storeProductUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Store product unavailable. Configure \"{productId}\" first.'**
-  String storeProductUnavailable(Object productId);
-
   /// No description provided for @openingSecureCheckout.
   ///
   /// In en, this message translates to:
   /// **'Opening secure checkout...'**
   String get openingSecureCheckout;
 
-  /// No description provided for @proReportUnlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Pro report unlocked.'**
-  String get proReportUnlocked;
-
   /// No description provided for @purchaseFailed.
   ///
   /// In en, this message translates to:
-  /// **'Purchase failed.'**
+  /// **'Payment not completed.'**
   String get purchaseFailed;
 
   /// No description provided for @purchaseCanceled.
   ///
   /// In en, this message translates to:
-  /// **'Purchase canceled.'**
+  /// **'Payment canceled.'**
   String get purchaseCanceled;
 
   /// No description provided for @privacyAccepted.
@@ -316,12 +286,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Detailed metrics:'**
   String get shareDetailedMetricsHeader;
-
-  /// No description provided for @shareProHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Pro unlock reveals full quantitative details.'**
-  String get shareProHint;
 
   /// No description provided for @shareTryApp.
   ///
@@ -863,30 +827,6 @@ abstract class AppLocalizations {
   /// **'Open source'**
   String get openSource;
 
-  /// No description provided for @freeProTeaserTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Want the full detailed analysis?'**
-  String get freeProTeaserTitle;
-
-  /// No description provided for @freeProTeaserBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock Pro to access a more detailed exploratory reading, all quantitative markers, and an ad-free result at {price}.'**
-  String freeProTeaserBody(Object price);
-
-  /// No description provided for @freeProTeaserButton.
-  ///
-  /// In en, this message translates to:
-  /// **'See Pro offer'**
-  String get freeProTeaserButton;
-
-  /// No description provided for @proMoreIndicatorsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Pro functions: unlock {count} additional indicators and full detailed analysis.'**
-  String proMoreIndicatorsHint(Object count);
-
   /// No description provided for @errorUnsupportedImageFormat.
   ///
   /// In en, this message translates to:
@@ -911,18 +851,6 @@ abstract class AppLocalizations {
   /// **'Photograph handwritten text. Retry.'**
   String get errorHandwritingRequired;
 
-  /// No description provided for @tabFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Free'**
-  String get tabFree;
-
-  /// No description provided for @tabPro.
-  ///
-  /// In en, this message translates to:
-  /// **'Pro'**
-  String get tabPro;
-
   /// No description provided for @tabShare.
   ///
   /// In en, this message translates to:
@@ -940,54 +868,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Green: more regular and less loaded pattern.\nOrange: variability and tension to contextualize.\nRed: greater discontinuity or graphic load; not a diagnosis.'**
   String get legendBody;
-
-  /// No description provided for @unlockFullPsychProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock the detailed reading'**
-  String get unlockFullPsychProfile;
-
-  /// No description provided for @unlockFullPsychProfileBody.
-  ///
-  /// In en, this message translates to:
-  /// **'You already completed analysis. Unlock a more detailed exploratory reading, semaforo meaning, and full quantitative markers.'**
-  String get unlockFullPsychProfileBody;
-
-  /// No description provided for @valuePsychReport.
-  ///
-  /// In en, this message translates to:
-  /// **'Detailed exploratory report'**
-  String get valuePsychReport;
-
-  /// No description provided for @valueRiskMarkers.
-  ///
-  /// In en, this message translates to:
-  /// **'Potential risk markers'**
-  String get valueRiskMarkers;
-
-  /// No description provided for @valueNoAdsThisResult.
-  ///
-  /// In en, this message translates to:
-  /// **'No ads for this result'**
-  String get valueNoAdsThisResult;
-
-  /// No description provided for @processing.
-  ///
-  /// In en, this message translates to:
-  /// **'Processing...'**
-  String get processing;
-
-  /// No description provided for @unlockProForPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock Pro for {price}'**
-  String unlockProForPrice(Object price);
-
-  /// No description provided for @storeSetupPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Store product setup pending.'**
-  String get storeSetupPending;
 
   /// No description provided for @sharePanelText.
   ///
@@ -1010,7 +890,7 @@ abstract class AppLocalizations {
   /// No description provided for @policyBody.
   ///
   /// In en, this message translates to:
-  /// **'Updated: March 4, 2026\n\n1) Purpose and legal basis\nEducational use only. Processing is based on explicit consent (GDPR Art. 6(1)(a) and, where applicable, Art. 9(2)(a)).\n\n2) Data minimization\nLive camera only. No gallery/file intake. Temporary photos are deleted on a best-effort basis. Data-minimization and purpose-limitation principles are applied (GDPR Art. 5 and Art. 25).\n\n3) Profiling limits\nDo not use this app for hiring, credit, insurance, legal or high-impact decisions. No decision should be made solely on this automated output (GDPR Art. 22).\n\n4) Third-party processing\nFree mode uses ad SDKs. Pro unlock uses store billing. Providers may process device/transaction identifiers.\n\n5) Transparency\nUsers are informed that they are interacting with AI-generated content (AI Act Art. 50 transparency principle).\n\n6) Prohibited-use boundaries\nThe app must not be used for manipulative or harmful social-scoring-like uses (AI Act Art. 5 prohibited practices).\n\n7) User rights\nUsers can withdraw consent at any time from this panel. Information duties and rights should be reflected in store-facing privacy notice (GDPR Art. 13 and Arts. 15-17).\n\n8) Medical disclaimer\nNo medical or clinical diagnosis is provided. A red result indicates potential risk markers, not a confirmed disorder.\n\n9) Compliance note\nThis in-app text is not legal advice. Complete legal review before public release.'**
+  /// **'Updated: December 22, 2026\n\n1) Purpose and legal basis\nEducational use only. Processing is based on explicit consent (GDPR Art. 6(1)(a) and, where applicable, Art. 9(2)(a)).\n\n2) Data minimization\nLive camera only. No gallery/file intake. The analysis runs on the device and temporary photos are deleted on a best-effort basis. Data-minimization and purpose-limitation principles are applied (GDPR Art. 5 and Art. 25).\n\n3) Profiling limits\nDo not use this app for hiring, credit, insurance, legal or high-impact decisions. No decision should be made solely on this automated output (GDPR Art. 22).\n\n4) Third parties and payments\nThe app shows no advertising and uses no advertising identifiers. Voluntary contributions are processed by Google Play Billing: Google may process device and transaction identifiers under its own privacy policy. A contribution unlocks no features.\n\n5) Transparency\nUsers are informed that they are interacting with AI-generated content (AI Act Art. 50 transparency principle).\n\n6) Prohibited-use boundaries\nThe app must not be used for manipulative or harmful social-scoring-like uses (AI Act Art. 5 prohibited practices).\n\n7) User rights\nUsers can withdraw consent at any time from this panel. Information duties and rights should be reflected in store-facing privacy notice (GDPR Art. 13 and Arts. 15-17).\n\n8) Medical disclaimer\nNo medical or clinical diagnosis is provided. A red result indicates potential risk markers, not a confirmed disorder.'**
   String get policyBody;
 
   /// No description provided for @withdrawConsent.
@@ -1067,18 +947,6 @@ abstract class AppLocalizations {
   /// **'RED PROFILE - Load or discontinuity'**
   String get overallRedTitle;
 
-  /// No description provided for @proUnlockedFullDataAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Pro unlocked. Full data available.'**
-  String get proUnlockedFullDataAvailable;
-
-  /// No description provided for @storeProductUnavailableNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Store product unavailable.'**
-  String get storeProductUnavailableNow;
-
   /// No description provided for @whatsappLabel.
   ///
   /// In en, this message translates to:
@@ -1114,6 +982,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More'**
   String get moreLabel;
+
+  /// No description provided for @homeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Free and ad-free: the full report is for everyone. Every 3 analyses you can leave an optional {price} contribution to support development.'**
+  String homeIntro(Object price);
+
+  /// No description provided for @trustNoAds.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads'**
+  String get trustNoAds;
+
+  /// No description provided for @supportTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Support the app'**
+  String get supportTooltip;
+
+  /// No description provided for @contributionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support HandwritingAnalysis'**
+  String get contributionTitle;
+
+  /// No description provided for @contributionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is free, ad-free and fully unlocked. If you find it useful, you can leave a voluntary contribution of {price}. It is optional and unlocks nothing extra.'**
+  String contributionBody(Object price);
+
+  /// No description provided for @contributionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribute {price}'**
+  String contributionButton(Object price);
+
+  /// No description provided for @contributionNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get contributionNotNow;
+
+  /// No description provided for @contributionThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your support!'**
+  String get contributionThanks;
+
+  /// No description provided for @contributionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Contributions are not available right now. Try again later.'**
+  String get contributionUnavailable;
+
+  /// No description provided for @contributionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment pending: Google Play will confirm it shortly.'**
+  String get contributionPending;
+
+  /// No description provided for @tabSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get tabSummary;
+
+  /// No description provided for @tabDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get tabDetails;
+
+  /// No description provided for @seeAllMetrics.
+  ///
+  /// In en, this message translates to:
+  /// **'See all metrics'**
+  String get seeAllMetrics;
+
+  /// No description provided for @errorAnalysisFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis failed. Retake the photo and try again.'**
+  String get errorAnalysisFailed;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera not available. Check the camera permission in system settings.'**
+  String get cameraUnavailable;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open the link.'**
+  String get linkOpenFailed;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing is not available right now.'**
+  String get shareFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

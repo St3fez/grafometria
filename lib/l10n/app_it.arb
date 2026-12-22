@@ -8,12 +8,6 @@
   "tickConsentBeforeContinuing": "Seleziona il consenso prima di continuare.",
   "consentSavedCameraEnabled": "Consenso salvato. Acquisizione fotocamera abilitata.",
   "analyzingPreparingResultPopup": "Analisi della scrittura e preparazione del popup risultato...",
-  "freeModeSummary": "Modalità Free: profilo base con pubblicità. Modalità Pro: report completo a {price}.",
-  "@freeModeSummary": {
-    "placeholders": {
-      "price": {}
-    }
-  },
   "headerSubtitle": "Analisi con fotocamera live. Risultato moderno in popup con indicatori semaforici chiari.",
   "captureLivePhoto": "Scatta Foto Live",
   "trustLiveCameraOnly": "Solo fotocamera live",
@@ -25,22 +19,13 @@
   "readPolicy": "Leggi policy",
   "acceptAndContinue": "Accetta e continua",
   "noCaptureYet": "Nessuna acquisizione. Usa la fotocamera live.",
-  "resultPopupReadyTitle": "Il tuo popup risultato è pronto",
-  "proPopupReadyTitle": "Il tuo report Pro in popup è pronto",
-  "resultPopupBody": "Apri il popup a schede Free, Pro e Share.",
-  "openResultPopup": "Apri Popup Risultato",
+  "resultPopupReadyTitle": "Il tuo risultato è pronto",
+  "resultPopupBody": "Apri il risultato per riepilogo, tutte le metriche e condivisione.",
+  "openResultPopup": "Apri risultato",
   "share": "Condividi",
-  "purchaseStreamError": "Errore nello stream acquisti.",
-  "storeProductUnavailable": "Prodotto store non disponibile. Configura prima \"{productId}\".",
-  "@storeProductUnavailable": {
-    "placeholders": {
-      "productId": {}
-    }
-  },
   "openingSecureCheckout": "Apertura checkout sicuro...",
-  "proReportUnlocked": "Report Pro sbloccato.",
-  "purchaseFailed": "Acquisto non riuscito.",
-  "purchaseCanceled": "Acquisto annullato.",
+  "purchaseFailed": "Pagamento non completato.",
+  "purchaseCanceled": "Pagamento annullato.",
   "privacyAccepted": "Privacy e disclaimer accettati.",
   "consentWithdrawn": "Consenso revocato. Acquisizione disabilitata.",
   "shareMyResult": "Il mio risultato HandwritingAnalysis:",
@@ -52,7 +37,6 @@
     }
   },
   "shareDetailedMetricsHeader": "Metriche dettagliate:",
-  "shareProHint": "Lo sblocco Pro mostra tutti i dettagli quantitativi.",
   "shareTryApp": "Prova HandwritingAnalysis.",
   "graphometryResult": "Risultato HandwritingAnalysis",
   "reliabilityLine": "Affidabilità: {label} ({percent}%)",
@@ -193,46 +177,17 @@
   "scienceRefsTitle": "Riferimenti scientifici",
   "scienceRefsDisclaimer": "Fonti primarie su tre piani: limiti della grafologia di personalita, marker grafomotori in ambito motorio-cognitivo e possibili benefici modesti della scrittura espressiva. Non validano diagnosi o profili psicologici individuali dal singolo campione.",
   "openSource": "Apri fonte",
-  "freeProTeaserTitle": "Vuoi l'analisi dettagliata completa?",
-  "freeProTeaserBody": "Sblocca Pro per ottenere lettura esplorativa dettagliata, tutti i marcatori quantitativi e risultato senza pubblicità a {price}.",
-  "@freeProTeaserBody": {
-    "placeholders": {
-      "price": {}
-    }
-  },
-  "freeProTeaserButton": "Vai all'offerta Pro",
-  "proMoreIndicatorsHint": "Funzioni Pro: sblocca altri {count} indicatori e analisi dettagliata completa.",
-  "@proMoreIndicatorsHint": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "errorUnsupportedImageFormat": "Formato immagine non supportato.",
   "errorImageTooSmall": "Immagine troppo piccola. Scatta una foto più vicina e nitida.",
   "errorNotEnoughHandwriting": "Scrittura insufficiente rilevata. Riprova con un'inquadratura migliore.",
   "errorHandwritingRequired": "Fotografa un testo scritto a mano! Riprova.",
-  "tabFree": "Gratis",
-  "tabPro": "Pro",
   "tabShare": "Condividi",
   "legendTitle": "Legenda psicologica semaforica",
   "legendBody": "Verde: pattern piu regolare e meno carico.\nArancione: variabilita e tensione da contestualizzare.\nRosso: maggiore discontinuita o carico grafico; non e diagnosi.",
-  "unlockFullPsychProfile": "Sblocca la lettura dettagliata",
-  "unlockFullPsychProfileBody": "Hai già completato l’analisi. Sblocca lettura esplorativa dettagliata, significato semaforo e tutti i marcatori quantitativi.",
-  "valuePsychReport": "Lettura esplorativa dettagliata",
-  "valueRiskMarkers": "Marcatori di rischio potenziale",
-  "valueNoAdsThisResult": "Niente ads su questo risultato",
-  "processing": "Elaborazione...",
-  "unlockProForPrice": "Sblocca Pro a {price}",
-  "@unlockProForPrice": {
-    "placeholders": {
-      "price": {}
-    }
-  },
-  "storeSetupPending": "Configurazione prodotto store in attesa.",
   "sharePanelText": "Condividi su WhatsApp, Telegram, TikTok, Instagram, Facebook o share di sistema.",
   "openPrivacyDisclaimer": "Apri privacy e disclaimer",
   "policyTitle": "Privacy e Disclaimer",
-  "policyBody": "Aggiornato: 4 marzo 2026\n\n1) Finalità e base giuridica\nUso esclusivamente divulgativo. Il trattamento si basa su consenso esplicito (GDPR Art. 6(1)(a) e, se applicabile, Art. 9(2)(a)).\n\n2) Minimizzazione dei dati\nSolo fotocamera live. Nessun accesso a galleria/file. Le foto temporanee sono eliminate in best-effort. Applicati i principi di minimizzazione e limitazione della finalità (GDPR Art. 5 e Art. 25).\n\n3) Limiti di profilazione\nNon usare l’app per assunzioni, credito, assicurazioni, ambito legale o decisioni ad alto impatto. Nessuna decisione deve basarsi solo su questo output automatizzato (GDPR Art. 22).\n\n4) Trattamenti di terze parti\nLa modalità Free usa SDK pubblicitari. Lo sblocco Pro usa billing dello store. I provider possono trattare identificativi dispositivo/transazione.\n\n5) Trasparenza\nGli utenti sono informati che interagiscono con contenuti generati da AI (principio di trasparenza AI Act Art. 50).\n\n6) Confini d’uso vietato\nL’app non deve essere usata per pratiche manipolative o simili al social scoring dannoso (AI Act Art. 5 pratiche vietate).\n\n7) Diritti utente\nL’utente può revocare il consenso in qualsiasi momento da questo pannello. Informative e diritti devono essere riportati anche nella privacy policy pubblica (GDPR Art. 13 e Artt. 15-17).\n\n8) Disclaimer medico\nNon viene fornita diagnosi medica o clinica. Un risultato rosso indica marcatori di rischio potenziale, non un disturbo confermato.\n\n9) Nota compliance\nQuesto testo in-app non costituisce consulenza legale. Prima del rilascio pubblico è necessaria revisione legale completa.",
+  "policyBody": "Aggiornato: 22 dicembre 2026\n\n1) Finalità e base giuridica\nUso esclusivamente divulgativo. Il trattamento si basa su consenso esplicito (GDPR Art. 6(1)(a) e, se applicabile, Art. 9(2)(a)).\n\n2) Minimizzazione dei dati\nSolo fotocamera live. Nessun accesso a galleria/file. L’analisi avviene sul dispositivo e le foto temporanee sono eliminate in best-effort. Applicati i principi di minimizzazione e limitazione della finalità (GDPR Art. 5 e Art. 25).\n\n3) Limiti di profilazione\nNon usare l’app per assunzioni, credito, assicurazioni, ambito legale o decisioni ad alto impatto. Nessuna decisione deve basarsi solo su questo output automatizzato (GDPR Art. 22).\n\n4) Terze parti e pagamenti\nL’app non mostra pubblicità e non usa identificativi pubblicitari. I contributi volontari sono gestiti da Google Play Billing: Google può trattare identificativi di dispositivo e transazione secondo la propria privacy policy. Un contributo non sblocca alcuna funzione.\n\n5) Trasparenza\nGli utenti sono informati che interagiscono con contenuti generati da AI (principio di trasparenza AI Act Art. 50).\n\n6) Confini d’uso vietato\nL’app non deve essere usata per pratiche manipolative o simili al social scoring dannoso (AI Act Art. 5 pratiche vietate).\n\n7) Diritti utente\nL’utente può revocare il consenso in qualsiasi momento da questo pannello. Informative e diritti devono essere riportati anche nella privacy policy pubblica (GDPR Art. 13 e Artt. 15-17).\n\n8) Disclaimer medico\nNon viene fornita diagnosi medica o clinica. Un risultato rosso indica marcatori di rischio potenziale, non un disturbo confermato.",
   "withdrawConsent": "Revoca consenso",
   "keepDisabled": "Lascia disabilitato",
   "accept": "Accetta",
@@ -242,13 +197,27 @@
   "overallGreenTitle": "PROFILO VERDE - Campione piu regolare",
   "overallOrangeTitle": "PROFILO ARANCIONE - Variabilita e tensione",
   "overallRedTitle": "PROFILO ROSSO - Carico o discontinuita",
-  "proUnlockedFullDataAvailable": "Pro sbloccato. Dati completi disponibili.",
-  "storeProductUnavailableNow": "Prodotto store non disponibile.",
   "whatsappLabel": "WhatsApp",
   "telegramLabel": "Telegram",
   "tiktokLabel": "TikTok",
   "instagramLabel": "Instagram",
   "facebookLabel": "Facebook",
-  "moreLabel": "Altro"
+  "moreLabel": "Altro",
+  "homeIntro": "Gratis e senza pubblicità: il report completo è per tutti. Ogni 3 analisi puoi lasciare un contributo volontario di {price} per sostenere lo sviluppo.",
+  "trustNoAds": "Nessuna pubblicità",
+  "supportTooltip": "Sostieni l’app",
+  "contributionTitle": "Sostieni HandwritingAnalysis",
+  "contributionBody": "L’app è gratuita, senza pubblicità e tutta sbloccata. Se ti è utile, puoi lasciare un contributo volontario di {price}. È facoltativo e non sblocca nulla in più.",
+  "contributionButton": "Contribuisci {price}",
+  "contributionNotNow": "Non ora",
+  "contributionThanks": "Grazie per il tuo sostegno!",
+  "contributionUnavailable": "I contributi non sono disponibili in questo momento. Riprova più tardi.",
+  "contributionPending": "Pagamento in attesa: Google Play lo confermerà a breve.",
+  "tabSummary": "Riepilogo",
+  "tabDetails": "Dettagli",
+  "seeAllMetrics": "Vedi tutte le metriche",
+  "errorAnalysisFailed": "Analisi non riuscita. Rifai la foto e riprova.",
+  "cameraUnavailable": "Fotocamera non disponibile. Controlla il permesso fotocamera nelle impostazioni di sistema.",
+  "linkOpenFailed": "Impossibile aprire il link.",
+  "shareFailed": "Condivisione non disponibile al momento."
 }
-

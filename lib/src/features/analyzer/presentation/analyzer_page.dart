@@ -6,15 +6,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:grafometria/l10n/app_localizations.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
-import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../monetization/ad_unit_ids.dart';
+import '../../monetization/contribution_store.dart';
 import '../application/grafometry_analyzer.dart';
 import '../application/printed_text_guard.dart';
 import '../domain/writer_profile.dart';
@@ -27,6 +25,8 @@ class AnalyzerPage extends StatefulWidget {
     this.localeOverrideCode,
   });
 
+  /// Enables the voluntary contribution flow (Google Play Billing).
+  /// The app never shows ads and never locks features behind a payment.
   final bool enableMonetization;
   final ValueChanged<String?> onLocaleChanged;
   final String? localeOverrideCode;
@@ -35,12 +35,9 @@ class AnalyzerPage extends StatefulWidget {
   State<AnalyzerPage> createState() => _AnalyzerPageState();
 }
 
-enum _UnlockOutcome { unlocked, failed, canceled, unavailable }
-
 enum _ShareTarget { whatsapp, telegram, tiktok, instagram, facebook, system }
 
 class _AnalyzerPageState extends State<AnalyzerPage> {
-  static const _proProductId = 'pro_report_099';
   static const _consentKey = 'graphometry_consent_v2';
   static const _consentVersion = 'consent_2026_03';
   static const _directShareChannel = MethodChannel(
@@ -48,28 +45,19 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
   );
   static Uint8List? _sessionCapturedBytes;
   static WriterProfile? _sessionProfile;
-  static bool _sessionProUnlockedForCurrentResult = false;
 
   final _picker = ImagePicker();
   final _analyzer = GrafometryAnalyzer();
-  final _inAppPurchase = InAppPurchase.instance;
+  final _scanCounter = const ScanCounterStore();
   final _shareTempFiles = <File>[];
   PrintedTextGuard? _printedTextGuard;
-
-  StreamSubscription<List<PurchaseDetails>>? _purchaseSubscription;
-  Completer<_UnlockOutcome>? _purchaseCompleter;
-  BannerAd? _bannerAd;
-  InterstitialAd? _interstitialAd;
+  ContributionStore? _contributionStore;
+  StreamSubscription<ContributionEvent>? _contributionSubscription;
 
   Uint8List? _capturedBytes;
   WriterProfile? _profile;
-  ProductDetails? _proProduct;
 
   bool _isAnalyzing = false;
-  bool _isBannerReady = false;
-  bool _storeAvailable = false;
-  bool _purchasePending = false;
-  bool _proUnlockedForCurrentResult = false;
   bool _isLoadingConsent = true;
   bool _hasComplianceConsent = false;
   bool _consentDraft = false;
@@ -79,35 +67,24 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
   bool get _isWidgetTest => const bool.fromEnvironment('FLUTTER_TEST');
   AppLocalizations get _l10n => AppLocalizations.of(context)!;
 
-  bool get _supportsStoreBilling {
-    if (!widget.enableMonetization || kIsWeb || _isWidgetTest) {
+  bool get _isMobilePlatform {
+    if (kIsWeb) {
       return false;
     }
     return defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS;
   }
 
-  bool get _supportsAds {
-    if (!_supportsStoreBilling) {
-      return false;
-    }
-    return AdUnitIds.banner != null || AdUnitIds.interstitial != null;
-  }
+  bool get _supportsContributions =>
+      widget.enableMonetization && !_isWidgetTest && _isMobilePlatform;
 
-  String get _proPriceLabel => _proProduct?.price ?? '€0.99';
-
-  bool get _supportsPrintedTextGuard {
-    if (_isWidgetTest || kIsWeb) {
-      return false;
-    }
-    return defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS;
-  }
+  String get _contributionPriceLabel =>
+      _contributionStore?.priceLabel ?? ContributionStore.fallbackPriceLabel;
 
   @override
   void initState() {
     super.initState();
-    if (_supportsPrintedTextGuard) {
+    if (!_isWidgetTest && _isMobilePlatform) {
       _printedTextGuard = MlKitPrintedTextGuard();
     }
     _restoreSessionResult();
@@ -116,45 +93,43 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
       _hasComplianceConsent = true;
       _consentDraft = true;
     } else {
-      unawaited(_loadConsentState());
+      unawaited(_loadConsentState().then((_) => _recoverLostData()));
     }
-    _recoverLostData();
-    if (_supportsStoreBilling) {
-      _initStoreBilling();
-    }
-    if (_supportsAds) {
-      _initAds();
+    if (_supportsContributions) {
+      _initContributions();
     }
   }
 
   void _restoreSessionResult() {
-    if (_sessionCapturedBytes == null && _sessionProfile == null) {
-      return;
-    }
     _capturedBytes = _sessionCapturedBytes;
     _profile = _sessionProfile;
-    _proUnlockedForCurrentResult = _sessionProUnlockedForCurrentResult;
   }
 
   @override
   void dispose() {
-    _purchaseSubscription?.cancel();
-    _bannerAd?.dispose();
-    _interstitialAd?.dispose();
+    _contributionSubscription?.cancel();
+    _contributionStore?.dispose();
     unawaited(_printedTextGuard?.close() ?? Future<void>.value());
     for (final file in _shareTempFiles) {
-      unawaited(() async {
-        try {
-          await file.delete();
-        } catch (_) {}
-      }());
+      unawaited(_deleteQuietly(file));
     }
     super.dispose();
   }
 
+  static Future<void> _deleteQuietly(File file) async {
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {}
+  }
+
   Future<void> _loadConsentState() async {
-    final prefs = await SharedPreferences.getInstance();
-    final accepted = prefs.getString(_consentKey) == _consentVersion;
+    var accepted = false;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      accepted = prefs.getString(_consentKey) == _consentVersion;
+    } catch (_) {}
     if (!mounted) {
       return;
     }
@@ -169,58 +144,93 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
     if (_isWidgetTest) {
       return;
     }
-    final prefs = await SharedPreferences.getInstance();
-    if (accepted) {
-      await prefs.setString(_consentKey, _consentVersion);
-    } else {
-      await prefs.remove(_consentKey);
-    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (accepted) {
+        await prefs.setString(_consentKey, _consentVersion);
+      } else {
+        await prefs.remove(_consentKey);
+      }
+    } catch (_) {}
   }
 
-  void _initStoreBilling() {
-    _purchaseSubscription = _inAppPurchase.purchaseStream.listen(
-      _onPurchaseUpdates,
-      onError: (_) {
-        if (!mounted) {
-          return;
+  void _initContributions() {
+    final store = ContributionStore();
+    _contributionStore = store;
+    _contributionSubscription = store.events.listen(_onContributionEvent);
+    unawaited(
+      store.init().then((_) {
+        if (mounted) {
+          // Refresh the localized store price.
+          setState(() {});
         }
-        setState(() {
-          _purchasePending = false;
-          _infoMessage = _l10n.purchaseStreamError;
-        });
-        _completePendingPurchase(_UnlockOutcome.failed);
-      },
+      }),
     );
-    unawaited(_loadStoreProducts());
   }
 
-  void _initAds() {
-    _loadBannerAd();
-    _loadInterstitialAd();
+  void _onContributionEvent(ContributionEvent event) {
+    if (!mounted) {
+      return;
+    }
+    final message = switch (event) {
+      ContributionEvent.pending => _l10n.contributionPending,
+      ContributionEvent.thanks => _l10n.contributionThanks,
+      ContributionEvent.canceled => _l10n.purchaseCanceled,
+      ContributionEvent.failed => _l10n.purchaseFailed,
+    };
+    setState(() {
+      _infoMessage = message;
+    });
+    _showSnack(message);
+  }
+
+  void _showSnack(String message) {
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _recoverLostData() async {
-    final lostData = await _picker.retrieveLostData();
-    if (lostData.isEmpty || lostData.file == null) {
+    if (!_hasComplianceConsent || !mounted) {
       return;
     }
-    await _analyzeCapture(lostData.file!);
+    try {
+      final lostData = await _picker.retrieveLostData();
+      final file = lostData.file;
+      if (lostData.isEmpty || file == null) {
+        return;
+      }
+      await _analyzeCapture(file);
+    } catch (_) {}
   }
 
   Future<void> _captureLivePhoto() async {
-    if (_isLoadingConsent) {
+    if (_isLoadingConsent || _isAnalyzing) {
       return;
     }
     if (!_hasComplianceConsent) {
       await _openPolicySheet();
       return;
     }
-    final file = await _picker.pickImage(
-      source: ImageSource.camera,
-      preferredCameraDevice: CameraDevice.rear,
-      imageQuality: 92,
-      maxWidth: 2200,
-    );
+    final XFile? file;
+    try {
+      file = await _picker.pickImage(
+        source: ImageSource.camera,
+        preferredCameraDevice: CameraDevice.rear,
+        imageQuality: 92,
+        maxWidth: 2200,
+      );
+    } on PlatformException {
+      if (mounted) {
+        setState(() {
+          _errorMessage = _l10n.cameraUnavailable;
+        });
+      }
+      return;
+    }
     if (file == null) {
       return;
     }
@@ -228,54 +238,105 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
   }
 
   Future<void> _analyzeCapture(XFile file) async {
+    if (!mounted) {
+      await _eraseTemporaryCapture(file);
+      return;
+    }
+    setState(() {
+      _profile = null;
+      _errorMessage = null;
+      _infoMessage = null;
+      _isAnalyzing = true;
+    });
+    _sessionProfile = null;
+
+    WriterProfile? profile;
+    String? error;
     try {
       final bytes = await file.readAsBytes();
-      setState(() {
-        _capturedBytes = bytes;
-        _profile = null;
-        _errorMessage = null;
-        _infoMessage = null;
-        _isAnalyzing = true;
-        _purchasePending = false;
-        _proUnlockedForCurrentResult = false;
-      });
       _sessionCapturedBytes = bytes;
-      _sessionProfile = null;
-      _sessionProUnlockedForCurrentResult = false;
-
-      final printedInspection = await _inspectPrintedText(file.path);
-      await _eraseTemporaryCapture(file);
-      if (printedInspection.isLikelyPrinted) {
-        if (!mounted) {
-          return;
-        }
+      if (mounted) {
         setState(() {
-          _isAnalyzing = false;
-          _profile = null;
-          _errorMessage = _l10n.errorHandwritingRequired;
+          _capturedBytes = bytes;
         });
-        return;
       }
+      final printedInspection = await _inspectPrintedText(file.path);
+      if (printedInspection.isLikelyPrinted) {
+        error = mounted ? _l10n.errorHandwritingRequired : null;
+      } else {
+        profile = await _analyzer.analyze(bytes);
+      }
+    } catch (caught) {
+      error = mounted ? _localizedAnalyzerError(caught) : null;
+    } finally {
+      await _eraseTemporaryCapture(file);
+    }
 
-      final profile = await _analyzer.analyze(bytes);
-      await _showInterstitialBeforeResult();
-      if (!mounted) {
-        return;
-      }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _isAnalyzing = false;
+      _profile = profile;
+      _errorMessage = error;
+    });
+    if (profile == null) {
+      return;
+    }
+    _sessionProfile = profile;
+    final completedScans = await _registerCompletedScan();
+    await _openResultPopup();
+    if (ContributionPromptPolicy.shouldPromptAfter(completedScans)) {
+      await _maybePromptContribution();
+    }
+  }
+
+  Future<int> _registerCompletedScan() async {
+    if (_isWidgetTest) {
+      return 0;
+    }
+    try {
+      return await _scanCounter.increment();
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  Future<void> _maybePromptContribution() async {
+    final store = _contributionStore;
+    if (!mounted || store == null) {
+      return;
+    }
+    // In release builds, only ask when the product is really purchasable.
+    // Debug builds always show the dialog so the flow can be checked.
+    if (!store.isReady && !kDebugMode) {
+      return;
+    }
+    await _openContributionDialog();
+  }
+
+  Future<void> _openContributionDialog() async {
+    final store = _contributionStore;
+    if (!mounted || store == null) {
+      return;
+    }
+    final contribute = await showDialog<bool>(
+      context: context,
+      builder: (context) => _ContributionDialog(
+        priceLabel: store.priceLabel,
+        available: store.isReady,
+      ),
+    );
+    if (contribute != true || !mounted) {
+      return;
+    }
+    setState(() {
+      _infoMessage = _l10n.openingSecureCheckout;
+    });
+    final started = await store.contribute();
+    if (!started && mounted) {
       setState(() {
-        _profile = profile;
-        _isAnalyzing = false;
-      });
-      _sessionProfile = profile;
-      await _openResultPopup();
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _isAnalyzing = false;
-        _profile = null;
-        _errorMessage = _localizedAnalyzerError(error);
+        _infoMessage = _l10n.contributionUnavailable;
       });
     }
   }
@@ -294,21 +355,17 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
   }
 
   String _localizedAnalyzerError(Object error) {
-    final raw = error.toString().replaceFirst(
-      RegExp(r'^FormatException:\s*'),
-      '',
-    );
-    switch (raw) {
-      case 'Unsupported image format.':
+    switch (AnalyzerRejection.fromError(error)) {
+      case AnalyzerRejection.unsupportedFormat:
         return _l10n.errorUnsupportedImageFormat;
-      case 'Image too small. Capture a closer and sharper photo.':
+      case AnalyzerRejection.imageTooSmall:
         return _l10n.errorImageTooSmall;
-      case 'Not enough handwriting detected. Try with better framing.':
+      case AnalyzerRejection.notEnoughHandwriting:
         return _l10n.errorNotEnoughHandwriting;
-      case 'Photograph handwritten text and retry.':
+      case AnalyzerRejection.handwritingRequired:
         return _l10n.errorHandwritingRequired;
-      default:
-        return raw;
+      case null:
+        return _l10n.errorAnalysisFailed;
     }
   }
 
@@ -316,290 +373,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
     if (kIsWeb || file.path.isEmpty) {
       return;
     }
-    try {
-      final cached = File(file.path);
-      if (await cached.exists()) {
-        await cached.delete();
-      }
-    } catch (_) {}
-  }
-
-  Future<void> _loadStoreProducts() async {
-    final available = await _inAppPurchase.isAvailable();
-    if (!mounted || !available) {
-      setState(() {
-        _storeAvailable = false;
-      });
-      return;
-    }
-    final response = await _inAppPurchase.queryProductDetails({_proProductId});
-    if (!mounted) {
-      return;
-    }
-    ProductDetails? product;
-    for (final item in response.productDetails) {
-      if (item.id == _proProductId) {
-        product = item;
-        break;
-      }
-    }
-    setState(() {
-      _storeAvailable = true;
-      _proProduct = product;
-    });
-  }
-
-  Future<_UnlockOutcome> _unlockProReport() async {
-    if (_profile == null || _proUnlockedForCurrentResult || _purchasePending) {
-      return _UnlockOutcome.unavailable;
-    }
-    if (kDebugMode) {
-      setState(() {
-        _purchasePending = false;
-        _proUnlockedForCurrentResult = true;
-        _infoMessage = _l10n.proReportUnlocked;
-      });
-      _sessionProUnlockedForCurrentResult = true;
-      return _UnlockOutcome.unlocked;
-    }
-    if (!_supportsStoreBilling) {
-      setState(() {
-        _proUnlockedForCurrentResult = true;
-      });
-      _sessionProUnlockedForCurrentResult = true;
-      return _UnlockOutcome.unlocked;
-    }
-    if (!_storeAvailable || _proProduct == null) {
-      if (kDebugMode) {
-        setState(() {
-          _proUnlockedForCurrentResult = true;
-          _infoMessage = _l10n.proReportUnlocked;
-        });
-        _sessionProUnlockedForCurrentResult = true;
-        return _UnlockOutcome.unlocked;
-      }
-      setState(() {
-        _infoMessage = _l10n.storeProductUnavailable(_proProductId);
-      });
-      return _UnlockOutcome.unavailable;
-    }
-    setState(() {
-      _purchasePending = true;
-      _infoMessage = _l10n.openingSecureCheckout;
-    });
-    final completer = Completer<_UnlockOutcome>();
-    _purchaseCompleter = completer;
-    try {
-      final started = await _inAppPurchase.buyConsumable(
-        purchaseParam: PurchaseParam(productDetails: _proProduct!),
-      );
-      if (!started) {
-        if (kDebugMode) {
-          setState(() {
-            _purchasePending = false;
-            _proUnlockedForCurrentResult = true;
-            _infoMessage = _l10n.proReportUnlocked;
-          });
-          _sessionProUnlockedForCurrentResult = true;
-          _completePendingPurchase(_UnlockOutcome.unlocked);
-        }
-        _completePendingPurchase(_UnlockOutcome.failed);
-      }
-    } catch (_) {
-      if (kDebugMode) {
-        setState(() {
-          _purchasePending = false;
-          _proUnlockedForCurrentResult = true;
-          _infoMessage = _l10n.proReportUnlocked;
-        });
-        _sessionProUnlockedForCurrentResult = true;
-        _completePendingPurchase(_UnlockOutcome.unlocked);
-      }
-      _completePendingPurchase(_UnlockOutcome.failed);
-    }
-    return completer.future.timeout(
-      const Duration(seconds: 45),
-      onTimeout: () {
-        if (!mounted) {
-          return _UnlockOutcome.failed;
-        }
-        if (kDebugMode) {
-          setState(() {
-            _purchasePending = false;
-            _proUnlockedForCurrentResult = true;
-            _infoMessage = _l10n.proReportUnlocked;
-          });
-          _sessionProUnlockedForCurrentResult = true;
-          return _UnlockOutcome.unlocked;
-        }
-        setState(() {
-          _purchasePending = false;
-          _infoMessage = _l10n.purchaseFailed;
-        });
-        return _UnlockOutcome.failed;
-      },
-    );
-  }
-
-  void _completePendingPurchase(_UnlockOutcome outcome) {
-    final pending = _purchaseCompleter;
-    if (pending == null || pending.isCompleted) {
-      return;
-    }
-    pending.complete(outcome);
-  }
-
-  Future<void> _onPurchaseUpdates(List<PurchaseDetails> purchases) async {
-    for (final purchase in purchases) {
-      switch (purchase.status) {
-        case PurchaseStatus.pending:
-          if (mounted) {
-            setState(() {
-              _purchasePending = true;
-            });
-          }
-          break;
-        case PurchaseStatus.purchased:
-        case PurchaseStatus.restored:
-          if (mounted) {
-            setState(() {
-              _purchasePending = false;
-              _proUnlockedForCurrentResult = true;
-              _infoMessage = _l10n.proReportUnlocked;
-            });
-          }
-          _sessionProUnlockedForCurrentResult = true;
-          _completePendingPurchase(_UnlockOutcome.unlocked);
-          break;
-        case PurchaseStatus.error:
-          if (mounted) {
-            setState(() {
-              _purchasePending = false;
-              _infoMessage = purchase.error?.message ?? _l10n.purchaseFailed;
-            });
-          }
-          _completePendingPurchase(_UnlockOutcome.failed);
-          break;
-        case PurchaseStatus.canceled:
-          if (mounted) {
-            setState(() {
-              _purchasePending = false;
-              _infoMessage = _l10n.purchaseCanceled;
-            });
-          }
-          _completePendingPurchase(_UnlockOutcome.canceled);
-          break;
-      }
-      if (purchase.pendingCompletePurchase) {
-        await _inAppPurchase.completePurchase(purchase);
-      }
-    }
-  }
-
-  void _loadBannerAd() {
-    final unit = AdUnitIds.banner;
-    if (unit == null) {
-      return;
-    }
-    final banner = BannerAd(
-      adUnitId: unit,
-      size: AdSize.banner,
-      request: const AdRequest(),
-      listener: BannerAdListener(
-        onAdLoaded: (ad) {
-          if (!mounted) {
-            ad.dispose();
-            return;
-          }
-          setState(() {
-            _bannerAd = ad as BannerAd;
-            _isBannerReady = true;
-          });
-        },
-        onAdFailedToLoad: (ad, _) {
-          ad.dispose();
-          if (!mounted) {
-            return;
-          }
-          setState(() {
-            _isBannerReady = false;
-            _bannerAd = null;
-          });
-        },
-      ),
-    );
-    banner.load();
-  }
-
-  void _loadInterstitialAd() {
-    final unit = AdUnitIds.interstitial;
-    if (unit == null) {
-      return;
-    }
-    InterstitialAd.load(
-      adUnitId: unit,
-      request: const AdRequest(),
-      adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) {
-          _interstitialAd?.dispose();
-          _interstitialAd = ad;
-        },
-        onAdFailedToLoad: (_) {
-          _interstitialAd?.dispose();
-          _interstitialAd = null;
-        },
-      ),
-    );
-  }
-
-  Future<void> _showInterstitialBeforeResult() async {
-    if (!_supportsAds || _proUnlockedForCurrentResult) {
-      return;
-    }
-    final ad = _interstitialAd;
-    if (ad == null) {
-      _loadInterstitialAd();
-      return;
-    }
-    final completer = Completer<void>();
-    ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (ad) {
-        ad.dispose();
-        if (!completer.isCompleted) {
-          completer.complete();
-        }
-        _loadInterstitialAd();
-      },
-      onAdFailedToShowFullScreenContent: (ad, _) {
-        ad.dispose();
-        if (!completer.isCompleted) {
-          completer.complete();
-        }
-        _loadInterstitialAd();
-      },
-    );
-    _interstitialAd = null;
-    ad.show();
-    await completer.future.timeout(
-      const Duration(seconds: 8),
-      onTimeout: () {},
-    );
-  }
-
-  Widget? _buildBanner() {
-    if (!_supportsAds ||
-        _proUnlockedForCurrentResult ||
-        !_isBannerReady ||
-        _bannerAd == null) {
-      return null;
-    }
-    return SafeArea(
-      top: false,
-      child: SizedBox(
-        height: _bannerAd!.size.height.toDouble(),
-        child: AdWidget(ad: _bannerAd!),
-      ),
-    );
+    await _deleteQuietly(File(file.path));
   }
 
   Future<void> _openResultPopup() async {
@@ -611,17 +385,13 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
       context: context,
       builder: (context) => _ResultPopup(
         profile: profile,
-        proUnlocked: _proUnlockedForCurrentResult,
-        priceLabel: _proPriceLabel,
-        storeReady: _storeAvailable && _proProduct != null,
-        onUnlock: _unlockProReport,
         onShare: _shareResultToTarget,
         onOpenPolicy: _openPolicySheet,
       ),
     );
   }
 
-  String _shareText({required bool detailed}) {
+  String _shareText() {
     final profile = _profile!;
     final lines = <String>[
       _l10n.shareMyResult,
@@ -631,30 +401,26 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
         (profile.confidenceScore * 100).toStringAsFixed(0),
       ),
     ];
-    if (detailed) {
-      lines.add(_l10n.shareDetailedMetricsHeader);
-      for (final metric in profile.detailedMetrics(_l10n)) {
-        lines.add('- ${metric.name}: ${metric.valueText}');
-      }
-    } else {
-      lines.add(_l10n.shareProHint);
+    lines.add(_l10n.shareDetailedMetricsHeader);
+    for (final metric in profile.detailedMetrics(_l10n)) {
+      lines.add('- ${metric.name}: ${metric.valueText}');
     }
     lines.add(_l10n.shareTryApp);
     return lines.join('\n');
   }
 
-  Future<XFile?> _buildShareCard({required bool detailed}) async {
+  Future<XFile?> _buildShareCard() async {
     final profile = _profile;
     if (profile == null) {
       return null;
     }
 
     const width = 1080.0;
-    final height = detailed ? 1820.0 : 1540.0;
+    const height = 1820.0;
     const padding = 72.0;
     final contentWidth = width - (padding * 2);
     final metrics = profile.detailedMetrics(_l10n);
-    final shareMetrics = detailed ? metrics : metrics.take(3).toList();
+    final shareMetrics = metrics;
 
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
@@ -766,18 +532,10 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
       style: const TextStyle(fontSize: 30, color: Color(0xFF4C5A66)),
       maxLines: 1,
     );
-    y += 20;
-    y = drawPill(
-      detailed ? _l10n.tabPro : _l10n.tabFree,
-      x: padding,
-      y: y,
-      background: detailed ? const Color(0xFFFFF2CC) : const Color(0xFFE8F6F4),
-      foreground: detailed ? const Color(0xFF7A4C00) : const Color(0xFF0B5E57),
-    );
-    y += 18;
+    y += 24;
 
     y = drawText(
-      detailed ? profile.detailedNarrative(_l10n) : profile.quickSummary(_l10n),
+      profile.detailedNarrative(_l10n),
       x: padding,
       y: y,
       style: const TextStyle(
@@ -785,7 +543,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
         color: Color(0xFF1A2A32),
         height: 1.3,
       ),
-      maxLines: detailed ? 8 : 4,
+      maxLines: 8,
     );
     y += 16;
 
@@ -804,35 +562,22 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
         ),
         maxLines: 1,
       );
-      if (detailed) {
-        y += 4;
-        y = drawText(
-          metric.explanation,
-          x: padding,
-          y: y,
-          style: const TextStyle(
-            fontSize: 26,
-            color: Color(0xFF4C5A66),
-            height: 1.3,
-          ),
-          maxLines: 2,
-        );
-      }
+      y += 4;
+      y = drawText(
+        metric.explanation,
+        x: padding,
+        y: y,
+        style: const TextStyle(
+          fontSize: 26,
+          color: Color(0xFF4C5A66),
+          height: 1.3,
+        ),
+        maxLines: 2,
+      );
       y += 14;
       if (y > bottomLimit) {
         break;
       }
-    }
-
-    if (!detailed && y < bottomLimit) {
-      y = drawPill(
-        _l10n.freeProTeaserBody(_proPriceLabel),
-        x: padding,
-        y: y,
-        background: const Color(0xFFE8F6F4),
-        foreground: const Color(0xFF0B5E57),
-      );
-      y += 10;
     }
 
     drawText(
@@ -859,7 +604,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
     final tempDir = await Directory.systemTemp.createTemp('grafometria_share_');
     final file = File(
       '${tempDir.path}${Platform.pathSeparator}result_'
-      '${detailed ? 'pro' : 'free'}_${DateTime.now().millisecondsSinceEpoch}.jpg',
+      '${DateTime.now().millisecondsSinceEpoch}.jpg',
     );
     await file.writeAsBytes(jpegBytes, flush: true);
     _shareTempFiles.add(file);
@@ -878,8 +623,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
     if (_profile == null) {
       return;
     }
-    final detailed = _proUnlockedForCurrentResult;
-    var text = _shareText(detailed: detailed);
+    var text = _shareText();
     if (target == _ShareTarget.whatsapp) {
       text = _truncateShareText(text, 900);
     }
@@ -888,7 +632,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
     }
     XFile? card;
     try {
-      card = await _buildShareCard(detailed: detailed);
+      card = await _buildShareCard();
     } catch (_) {}
 
     if (defaultTargetPlatform == TargetPlatform.android &&
@@ -986,7 +730,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
       }
     }
 
-    return;
+    _showSnack(_l10n.shareFailed);
   }
 
   Future<bool> _shareDirectAndroid({
@@ -1093,12 +837,18 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
                 ),
                 item('en', 'English', selected: selectedCode == 'en'),
                 item('it', 'Italiano', selected: selectedCode == 'it'),
-                item('es', 'Espanol', selected: selectedCode == 'es'),
-                item('fr', 'Francais', selected: selectedCode == 'fr'),
+                item('es', 'Español', selected: selectedCode == 'es'),
+                item('fr', 'Français', selected: selectedCode == 'fr'),
                 item('de', 'Deutsch', selected: selectedCode == 'de'),
               ];
             },
           ),
+          if (_supportsContributions)
+            IconButton(
+              onPressed: _openContributionDialog,
+              icon: const Icon(Icons.favorite_border_rounded),
+              tooltip: l10n.supportTooltip,
+            ),
           IconButton(
             onPressed: _openPolicySheet,
             icon: const Icon(Icons.policy_outlined),
@@ -1106,7 +856,6 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
           ),
         ],
       ),
-      bottomNavigationBar: _buildBanner(),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -1122,7 +871,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _headerCard(
-                  isBusy: _isAnalyzing || _purchasePending || _isLoadingConsent,
+                  isBusy: _isAnalyzing || _isLoadingConsent,
                 ),
                 const SizedBox(height: 12),
                 const _TrustCard(),
@@ -1164,7 +913,6 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
                   _ErrorCard(message: _errorMessage!)
                 else if (_profile != null)
                   _ResultReadyCard(
-                    proUnlocked: _proUnlockedForCurrentResult,
                     onOpenResult: _openResultPopup,
                     onShare: () => _shareResultToTarget(_ShareTarget.system),
                   )
@@ -1173,7 +921,7 @@ class _AnalyzerPageState extends State<AnalyzerPage> {
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        l10n.freeModeSummary(_proPriceLabel),
+                        l10n.homeIntro(_contributionPriceLabel),
                         style: textTheme.bodyMedium,
                       ),
                     ),
@@ -1255,6 +1003,7 @@ class _TrustCard extends StatelessWidget {
               icon: Icons.auto_delete_outlined,
               label: l10n.trustTemporaryCleanup,
             ),
+            _TrustPill(icon: Icons.block_outlined, label: l10n.trustNoAds),
           ],
         ),
       ),
@@ -1468,12 +1217,10 @@ class _ErrorCard extends StatelessWidget {
 
 class _ResultReadyCard extends StatelessWidget {
   const _ResultReadyCard({
-    required this.proUnlocked,
     required this.onOpenResult,
     required this.onShare,
   });
 
-  final bool proUnlocked;
   final VoidCallback onOpenResult;
   final VoidCallback onShare;
 
@@ -1487,9 +1234,7 @@ class _ResultReadyCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              proUnlocked
-                  ? l10n.proPopupReadyTitle
-                  : l10n.resultPopupReadyTitle,
+              l10n.resultPopupReadyTitle,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
             ),
             const SizedBox(height: 8),
@@ -1518,22 +1263,67 @@ class _ResultReadyCard extends StatelessWidget {
   }
 }
 
+class _ContributionDialog extends StatelessWidget {
+  const _ContributionDialog({
+    required this.priceLabel,
+    required this.available,
+  });
+
+  final String priceLabel;
+  final bool available;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      icon: const Icon(
+        Icons.favorite_rounded,
+        color: Color(0xFFD94A64),
+        size: 36,
+      ),
+      title: Text(l10n.contributionTitle, textAlign: TextAlign.center),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.contributionBody(priceLabel), textAlign: TextAlign.center),
+          if (!available) ...[
+            const SizedBox(height: 12),
+            Text(
+              l10n.contributionUnavailable,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+          ],
+        ],
+      ),
+      actionsAlignment: MainAxisAlignment.center,
+      actionsOverflowButtonSpacing: 8,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.contributionNotNow),
+        ),
+        FilledButton.icon(
+          onPressed: available ? () => Navigator.of(context).pop(true) : null,
+          icon: const Icon(Icons.volunteer_activism_outlined),
+          label: Text(l10n.contributionButton(priceLabel)),
+        ),
+      ],
+    );
+  }
+}
+
 class _ResultPopup extends StatefulWidget {
   const _ResultPopup({
     required this.profile,
-    required this.proUnlocked,
-    required this.priceLabel,
-    required this.storeReady,
-    required this.onUnlock,
     required this.onShare,
     required this.onOpenPolicy,
   });
 
   final WriterProfile profile;
-  final bool proUnlocked;
-  final String priceLabel;
-  final bool storeReady;
-  final Future<_UnlockOutcome> Function() onUnlock;
   final Future<void> Function(_ShareTarget target) onShare;
   final Future<void> Function() onOpenPolicy;
 
@@ -1543,37 +1333,37 @@ class _ResultPopup extends StatefulWidget {
 
 class _ResultPopupState extends State<_ResultPopup>
     with SingleTickerProviderStateMixin {
-  static final _scientificReferences = <_ScientificRef>[
-    const _ScientificRef(
+  static const _scientificReferences = <_ScientificRef>[
+    _ScientificRef(
       title:
           'Graphology and personality: an empirical study on validity of handwriting analysis (2010)',
       source: 'Dazzi C et al., PMID: 20229925',
       url: 'https://pubmed.ncbi.nlm.nih.gov/20229925/',
     ),
-    const _ScientificRef(
+    _ScientificRef(
       title: 'Handwriting as a correlate of extraversion (1978)',
       source: 'Rosenthal DA et al., PMID: 16367174',
       url: 'https://pubmed.ncbi.nlm.nih.gov/16367174/',
     ),
-    const _ScientificRef(
+    _ScientificRef(
       title:
           'Validity and student acceptance of a graphoanalytic approach to personality (1976)',
       source: 'Vestewig RE et al., PMID: 16367342',
       url: 'https://pubmed.ncbi.nlm.nih.gov/16367342/',
     ),
-    const _ScientificRef(
+    _ScientificRef(
       title:
           'Computerized assessment of handwriting in de novo Parkinson\'s disease (2024)',
       source: 'Diaz-Feliz C et al., PMID: 39094212',
       url: 'https://pubmed.ncbi.nlm.nih.gov/39094212/',
     ),
-    const _ScientificRef(
+    _ScientificRef(
       title:
           'Handwriting Changes in Alzheimer\'s Disease: A Systematic Review (2023)',
       source: 'Fernandes CP et al., PMID: 37718808',
       url: 'https://pubmed.ncbi.nlm.nih.gov/37718808/',
     ),
-    const _ScientificRef(
+    _ScientificRef(
       title:
           'The delayed, durable effect of expressive writing on depression, anxiety and stress (2023)',
       source: 'Guo J et al., PMID: 36536513',
@@ -1581,15 +1371,12 @@ class _ResultPopupState extends State<_ResultPopup>
     ),
   ];
 
-  late bool _proUnlocked;
   late final TabController _tabController;
-  bool _unlocking = false;
   String? _localMessage;
 
   @override
   void initState() {
     super.initState();
-    _proUnlocked = widget.proUnlocked;
     _tabController = TabController(length: 3, vsync: this);
   }
 
@@ -1599,59 +1386,32 @@ class _ResultPopupState extends State<_ResultPopup>
     super.dispose();
   }
 
-  Future<void> _handleUnlock() async {
-    if (_unlocking || _proUnlocked) {
-      return;
-    }
-    setState(() {
-      _unlocking = true;
-      _localMessage = null;
-    });
-    final result = await widget.onUnlock();
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _unlocking = false;
-      final l10n = AppLocalizations.of(context)!;
-      switch (result) {
-        case _UnlockOutcome.unlocked:
-          _proUnlocked = true;
-          _localMessage = l10n.proUnlockedFullDataAvailable;
-          break;
-        case _UnlockOutcome.canceled:
-          _localMessage = l10n.purchaseCanceled;
-          break;
-        case _UnlockOutcome.failed:
-          _localMessage = l10n.purchaseFailed;
-          break;
-        case _UnlockOutcome.unavailable:
-          _localMessage = l10n.storeProductUnavailableNow;
-          break;
-      }
-    });
-  }
-
   Future<void> _openReference(String url) async {
-    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {}
+    if (!opened && mounted) {
+      setState(() {
+        _localMessage = AppLocalizations.of(context)!.linkOpenFailed;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final profile = widget.profile;
     final media = MediaQuery.of(context);
     final isCompact = media.size.width < 390;
     final clampedTextScaler = media.textScaler.clamp(
       minScaleFactor: 1.0,
       maxScaleFactor: isCompact ? 1.1 : 1.2,
     );
-    final metrics = widget.profile.detailedMetrics(l10n);
-    final cues = widget.profile.exploratoryCues(l10n);
-    final freeMetrics = metrics.take(3).toList();
-    final proOnlyIndicators = (metrics.length - freeMetrics.length).clamp(
-      0,
-      99,
-    );
+    const mutedSmall = TextStyle(fontSize: 12, color: Color(0xFF4C5A66));
     return Dialog(
       insetPadding: EdgeInsets.symmetric(
         horizontal: isCompact ? 8 : 12,
@@ -1687,46 +1447,43 @@ class _ResultPopupState extends State<_ResultPopup>
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close),
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).closeButtonTooltip,
                     ),
                   ],
                 ),
                 _SignalPill(
-                  signal: widget.profile.overallSignal,
-                  text: _overallSignalTitle(widget.profile.overallSignal, l10n),
+                  signal: profile.overallSignal,
+                  text: _overallSignalTitle(profile.overallSignal, l10n),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  widget.profile.overallStateSummary(l10n),
+                  profile.overallStateSummary(l10n),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   l10n.reliabilityLine(
-                    widget.profile.confidenceLabel(l10n),
-                    (widget.profile.confidenceScore * 100).toStringAsFixed(0),
+                    profile.confidenceLabel(l10n),
+                    (profile.confidenceScore * 100).toStringAsFixed(0),
                   ),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF4C5A66),
-                  ),
+                  style: mutedSmall,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   l10n.photoQualityShortLine(
-                    (widget.profile.qualityGateScore * 100).toStringAsFixed(0),
+                    (profile.qualityGateScore * 100).toStringAsFixed(0),
                   ),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF4C5A66),
-                  ),
+                  style: mutedSmall,
                 ),
                 const SizedBox(height: 10),
                 TabBar(
                   controller: _tabController,
                   isScrollable: isCompact,
                   tabs: [
-                    Tab(text: l10n.tabFree),
-                    Tab(text: l10n.tabPro),
+                    Tab(text: l10n.tabSummary),
+                    Tab(text: l10n.tabDetails),
                     Tab(text: l10n.tabShare),
                   ],
                 ),
@@ -1739,476 +1496,287 @@ class _ResultPopupState extends State<_ResultPopup>
                   child: TabBarView(
                     controller: _tabController,
                     children: [
-                      SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(14),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(widget.profile.quickSummary(l10n)),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      widget.profile.psychologicalSnapshot(
-                                        l10n,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            _PsychCueSection(cues: cues),
-                            const SizedBox(height: 8),
-                            Card(
-                              color: const Color(0xFFF8FAFB),
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l10n.wellbeingSuggestionTitle,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      widget.profile.wellbeingSuggestion(l10n),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      widget.profile.confidenceAdvice(l10n),
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: Color(0xFF52616D),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Card(
-                              color: const Color(0xFFE8F6F4),
-                              child: Padding(
-                                padding: const EdgeInsets.all(14),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l10n.freeProTeaserTitle,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w800,
-                                        color: Color(0xFF0B5E57),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      l10n.freeProTeaserBody(widget.priceLabel),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: FilledButton.icon(
-                                        onPressed: () {
-                                          _tabController.animateTo(1);
-                                          if (kDebugMode && !_proUnlocked) {
-                                            unawaited(_handleUnlock());
-                                          }
-                                        },
-                                        style: FilledButton.styleFrom(
-                                          backgroundColor: const Color(
-                                            0xFF0F766E,
-                                          ),
-                                          foregroundColor: Colors.white,
-                                          elevation: 1,
-                                        ),
-                                        icon: const Icon(
-                                          Icons.workspace_premium_rounded,
-                                        ),
-                                        label: Text(
-                                          l10n.freeProTeaserButton,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Card(
-                              color: const Color(0xFFF8FAFB),
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l10n.legendTitle,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(l10n.legendBody),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            ...freeMetrics.asMap().entries.map(
-                              (entry) => _MetricLine(
-                                metric: entry.value,
-                                footerHint: entry.key == freeMetrics.length - 1
-                                    ? l10n.proMoreIndicatorsHint(
-                                        proOnlyIndicators,
-                                      )
-                                    : null,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      _proUnlocked
-                          ? SingleChildScrollView(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Card(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(14),
-                                      child: Text(
-                                        widget.profile.detailedNarrative(l10n),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  _PsychCueSection(cues: cues, detailed: true),
-                                  const SizedBox(height: 8),
-                                  Card(
-                                    color: const Color(0xFFF8FAFB),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(12),
-                                      child: Text(
-                                        widget.profile.overallStateDescription(
-                                          l10n,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Card(
-                                    color: const Color(0xFFF8FAFB),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(12),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            l10n.wellbeingSuggestionTitle,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 6),
-                                          Text(
-                                            widget.profile.wellbeingSuggestion(
-                                              l10n,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                          Text(
-                                            widget.profile.confidenceAdvice(
-                                              l10n,
-                                            ),
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              color: Color(0xFF52616D),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Card(
-                                    color: const Color(0xFFF8FAFB),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(12),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            l10n.scienceRefsTitle,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 6),
-                                          Text(
-                                            l10n.scienceRefsDisclaimer,
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              color: Color(0xFF52616D),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 10),
-                                          ..._scientificReferences.map(
-                                            (ref) => Padding(
-                                              padding: const EdgeInsets.only(
-                                                bottom: 8,
-                                              ),
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  border: Border.all(
-                                                    color: const Color(
-                                                      0xFFD9E3E8,
-                                                    ),
-                                                  ),
-                                                ),
-                                                child: Padding(
-                                                  padding: const EdgeInsets.all(
-                                                    10,
-                                                  ),
-                                                  child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      Text(
-                                                        ref.title,
-                                                        style: const TextStyle(
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(height: 4),
-                                                      Text(
-                                                        ref.source,
-                                                        style: const TextStyle(
-                                                          fontSize: 12,
-                                                          color: Color(
-                                                            0xFF52616D,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      const SizedBox(height: 6),
-                                                      TextButton.icon(
-                                                        onPressed: () =>
-                                                            _openReference(
-                                                              ref.url,
-                                                            ),
-                                                        icon: const Icon(
-                                                          Icons.open_in_new,
-                                                          size: 16,
-                                                        ),
-                                                        label: Text(
-                                                          l10n.openSource,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  ...metrics.map((m) => _MetricLine(metric: m)),
-                                ],
-                              ),
-                            )
-                          : SingleChildScrollView(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Card(
-                                    color: const Color(0xFF0B3E4F),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(16),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            l10n.unlockFullPsychProfile,
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w800,
-                                              fontSize: 18,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                          Text(
-                                            l10n.unlockFullPsychProfileBody,
-                                            style: const TextStyle(
-                                              color: Color(0xFFE1F5FB),
-                                              height: 1.35,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 10),
-                                          Wrap(
-                                            spacing: 8,
-                                            runSpacing: 8,
-                                            children: [
-                                              _ValuePill(
-                                                label: l10n.valuePsychReport,
-                                              ),
-                                              _ValuePill(
-                                                label: l10n.valueRiskMarkers,
-                                              ),
-                                              _ValuePill(
-                                                label:
-                                                    l10n.valueNoAdsThisResult,
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 14),
-                                          FilledButton.icon(
-                                            onPressed: _unlocking
-                                                ? null
-                                                : _handleUnlock,
-                                            style: FilledButton.styleFrom(
-                                              minimumSize:
-                                                  const Size.fromHeight(52),
-                                              backgroundColor: const Color(
-                                                0xFFFFD54F,
-                                              ),
-                                              foregroundColor: const Color(
-                                                0xFF2B2200,
-                                              ),
-                                              elevation: 6,
-                                              shadowColor: const Color(
-                                                0x66000000,
-                                              ),
-                                              textStyle: const TextStyle(
-                                                fontWeight: FontWeight.w800,
-                                                fontSize: 16,
-                                              ),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(14),
-                                              ),
-                                            ),
-                                            icon: const Icon(
-                                              Icons.workspace_premium_rounded,
-                                            ),
-                                            label: Text(
-                                              _unlocking
-                                                  ? l10n.processing
-                                                  : l10n.unlockProForPrice(
-                                                      widget.priceLabel,
-                                                    ),
-                                            ),
-                                          ),
-                                          if (!widget.storeReady) ...[
-                                            const SizedBox(height: 8),
-                                            Text(
-                                              l10n.storeSetupPending,
-                                              style: const TextStyle(
-                                                color: Color(0xFFE1F5FB),
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  ...metrics
-                                      .take(4)
-                                      .map(
-                                        (m) => _MetricLine(
-                                          metric: m,
-                                          locked: true,
-                                        ),
-                                      ),
-                                ],
-                              ),
-                            ),
-                      SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Text(l10n.sharePanelText),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                _ShareButton(
-                                  icon: Icons.chat_bubble_outline,
-                                  label: l10n.whatsappLabel,
-                                  onTap: () =>
-                                      widget.onShare(_ShareTarget.whatsapp),
-                                ),
-                                _ShareButton(
-                                  icon: Icons.send_outlined,
-                                  label: l10n.telegramLabel,
-                                  onTap: () =>
-                                      widget.onShare(_ShareTarget.telegram),
-                                ),
-                                _ShareButton(
-                                  icon: Icons.music_note_outlined,
-                                  label: l10n.tiktokLabel,
-                                  onTap: () =>
-                                      widget.onShare(_ShareTarget.tiktok),
-                                ),
-                                _ShareButton(
-                                  icon: Icons.camera_alt_outlined,
-                                  label: l10n.instagramLabel,
-                                  onTap: () =>
-                                      widget.onShare(_ShareTarget.instagram),
-                                ),
-                                _ShareButton(
-                                  icon: Icons.thumb_up_alt_outlined,
-                                  label: l10n.facebookLabel,
-                                  onTap: () =>
-                                      widget.onShare(_ShareTarget.facebook),
-                                ),
-                                _ShareButton(
-                                  icon: Icons.ios_share_outlined,
-                                  label: l10n.moreLabel,
-                                  onTap: () =>
-                                      widget.onShare(_ShareTarget.system),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            OutlinedButton(
-                              onPressed: widget.onOpenPolicy,
-                              child: Text(l10n.openPrivacyDisclaimer),
-                            ),
-                          ],
-                        ),
-                      ),
+                      _buildSummaryTab(l10n),
+                      _buildDetailsTab(l10n),
+                      _buildShareTab(l10n),
                     ],
                   ),
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSummaryTab(AppLocalizations l10n) {
+    final profile = widget.profile;
+    const softCard = Color(0xFFF8FAFB);
+    const bold = TextStyle(fontWeight: FontWeight.w700);
+    final qualityHints = profile.qualityGateHints(l10n);
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (profile.qualityGateNeedsAttention) ...[
+            Card(
+              color: const Color(0xFFFFF6E5),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.photo_camera_outlined,
+                          size: 18,
+                          color: Color(0xFF8A5A00),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(l10n.qualityGateTitle, style: bold),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(l10n.qualityGateBody),
+                    for (final hint in qualityHints) Text('• $hint'),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.qualityRetakeHint,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF52616D),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(profile.quickSummary(l10n)),
+                  const SizedBox(height: 8),
+                  Text(profile.psychologicalSnapshot(l10n)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _PsychCueSection(cues: profile.exploratoryCues(l10n)),
+          const SizedBox(height: 8),
+          Card(
+            color: softCard,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.wellbeingSuggestionTitle, style: bold),
+                  const SizedBox(height: 6),
+                  Text(profile.wellbeingSuggestion(l10n)),
+                  const SizedBox(height: 8),
+                  Text(
+                    profile.confidenceAdvice(l10n),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF52616D),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            color: softCard,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.legendTitle, style: bold),
+                  const SizedBox(height: 6),
+                  Text(l10n.legendBody),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.tonalIcon(
+              onPressed: () => _tabController.animateTo(1),
+              icon: const Icon(Icons.query_stats_rounded),
+              label: Text(l10n.seeAllMetrics),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDetailsTab(AppLocalizations l10n) {
+    final profile = widget.profile;
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text(profile.detailedNarrative(l10n)),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _PsychCueSection(cues: profile.exploratoryCues(l10n), detailed: true),
+          const SizedBox(height: 8),
+          ...profile.detailedMetrics(l10n).map((m) => _MetricLine(metric: m)),
+          const SizedBox(height: 8),
+          Card(
+            color: const Color(0xFFF8FAFB),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.scienceRefsTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.scienceRefsDisclaimer,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF52616D),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  for (final ref in _scientificReferences)
+                    _ReferenceTile(
+                      reference: ref,
+                      openLabel: l10n.openSource,
+                      onOpen: () => _openReference(ref.url),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShareTab(AppLocalizations l10n) {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(l10n.sharePanelText),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _ShareButton(
+                icon: Icons.chat_bubble_outline,
+                label: l10n.whatsappLabel,
+                onTap: () => widget.onShare(_ShareTarget.whatsapp),
+              ),
+              _ShareButton(
+                icon: Icons.send_outlined,
+                label: l10n.telegramLabel,
+                onTap: () => widget.onShare(_ShareTarget.telegram),
+              ),
+              _ShareButton(
+                icon: Icons.music_note_outlined,
+                label: l10n.tiktokLabel,
+                onTap: () => widget.onShare(_ShareTarget.tiktok),
+              ),
+              _ShareButton(
+                icon: Icons.camera_alt_outlined,
+                label: l10n.instagramLabel,
+                onTap: () => widget.onShare(_ShareTarget.instagram),
+              ),
+              _ShareButton(
+                icon: Icons.thumb_up_alt_outlined,
+                label: l10n.facebookLabel,
+                onTap: () => widget.onShare(_ShareTarget.facebook),
+              ),
+              _ShareButton(
+                icon: Icons.ios_share_outlined,
+                label: l10n.moreLabel,
+                onTap: () => widget.onShare(_ShareTarget.system),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton(
+            onPressed: widget.onOpenPolicy,
+            child: Text(l10n.openPrivacyDisclaimer),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReferenceTile extends StatelessWidget {
+  const _ReferenceTile({
+    required this.reference,
+    required this.openLabel,
+    required this.onOpen,
+  });
+
+  final _ScientificRef reference;
+  final String openLabel;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0xFFD9E3E8)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                reference.title,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                reference.source,
+                style: const TextStyle(fontSize: 12, color: Color(0xFF52616D)),
+              ),
+              const SizedBox(height: 6),
+              TextButton.icon(
+                onPressed: onOpen,
+                icon: const Icon(Icons.open_in_new, size: 16),
+                label: Text(openLabel),
+              ),
+            ],
           ),
         ),
       ),
@@ -2258,15 +1826,9 @@ class _ScientificRef {
 }
 
 class _MetricLine extends StatelessWidget {
-  const _MetricLine({
-    required this.metric,
-    this.locked = false,
-    this.footerHint,
-  });
+  const _MetricLine({required this.metric});
 
   final ProfileMetric metric;
-  final bool locked;
-  final String? footerHint;
 
   @override
   Widget build(BuildContext context) {
@@ -2280,13 +1842,6 @@ class _MetricLine extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (locked) ...[
-                  const Padding(
-                    padding: EdgeInsets.only(top: 2),
-                    child: Icon(Icons.lock_outline, size: 16),
-                  ),
-                  const SizedBox(width: 6),
-                ],
                 Expanded(
                   child: Text(
                     metric.name,
@@ -2339,42 +1894,6 @@ class _MetricLine extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            if (footerHint != null) ...[
-              const SizedBox(height: 8),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF6F4),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.workspace_premium_outlined,
-                        size: 16,
-                        color: Color(0xFF0B5E57),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          footerHint!,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF0B5E57),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
           ],
         ),
       ),
@@ -2534,32 +2053,6 @@ class _ShareButton extends StatelessWidget {
         onPressed: onTap,
         icon: Icon(icon),
         label: Text(label, overflow: TextOverflow.ellipsis),
-      ),
-    );
-  }
-}
-
-class _ValuePill extends StatelessWidget {
-  const _ValuePill({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: const Color(0x2FFFFFFF),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
       ),
     );
   }

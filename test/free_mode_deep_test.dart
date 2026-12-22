@@ -5,7 +5,7 @@ import 'package:grafometria/src/features/analyzer/domain/writer_profile.dart';
 import 'package:grafometria/src/features/analyzer/presentation/analyzer_page.dart';
 
 void main() {
-  group('Free mode deep checks', () {
+  group('Free, ad-free shell deep checks', () {
     testWidgets('renders Italian free shell without English leftovers', (
       tester,
     ) async {
@@ -25,11 +25,14 @@ void main() {
       expect(find.text('Solo fotocamera live'), findsOneWidget);
       expect(
         find.text(
-          'Modalità Free: profilo base con pubblicità. Modalità Pro: report completo a €0.99.',
+          'Gratis e senza pubblicità: il report completo è per tutti. Ogni 3 analisi puoi lasciare un contributo volontario di €1.29 per sostenere lo sviluppo.',
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('Free mode:'), findsNothing);
+      expect(find.text('Nessuna pubblicità'), findsOneWidget);
+      expect(find.textContaining('Free and ad-free'), findsNothing);
+      // Contributions are disabled here, so the support button is hidden.
+      expect(find.byIcon(Icons.favorite_border_rounded), findsNothing);
     });
 
     testWidgets('stays stable on compact screens in free mode', (tester) async {
@@ -69,7 +72,7 @@ void main() {
       expect(metrics.first.name, 'Angolo baseline');
       expect(metrics.any((m) => m.name == 'Baseline angle'), isFalse);
       expect(metrics.length, 6);
-      expect(l10n.proMoreIndicatorsHint(metrics.length - 3), contains('3'));
+      expect(l10n.contributionButton('€1.29'), 'Contribuisci €1.29');
     });
 
     testWidgets('keeps overall free summaries concise per signal', (

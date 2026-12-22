@@ -12,6 +12,32 @@ const _notEnoughHandwritingMessage =
     'Not enough handwriting detected. Try with better framing.';
 const _handwritingRequiredMessage = 'Photograph handwritten text and retry.';
 
+/// Why a capture was rejected. The analysis runs in a background isolate, so
+/// the reason travels back as a [FormatException] message.
+enum AnalyzerRejection {
+  unsupportedFormat(_unsupportedImageFormatMessage),
+  imageTooSmall(_imageTooSmallMessage),
+  notEnoughHandwriting(_notEnoughHandwritingMessage),
+  handwritingRequired(_handwritingRequiredMessage);
+
+  const AnalyzerRejection(this.message);
+
+  final String message;
+
+  /// The rejection behind [error], or null for an unexpected failure.
+  static AnalyzerRejection? fromError(Object error) {
+    if (error is! FormatException) {
+      return null;
+    }
+    for (final rejection in values) {
+      if (rejection.message == error.message) {
+        return rejection;
+      }
+    }
+    return null;
+  }
+}
+
 class GrafometryAnalyzer {
   Future<WriterProfile> analyze(Uint8List imageBytes) async {
     final profileMap = await compute(_analyzeImageBytes, imageBytes);

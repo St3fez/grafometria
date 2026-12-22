@@ -1,6 +1,6 @@
 # Play Store Publication Checklist (HandwritingAnalysis)
 
-Last review date: March 4, 2026
+Last review date: December 22, 2026
 
 ## 1) Mandatory public links
 - Privacy Policy URL:
@@ -13,40 +13,43 @@ Last review date: March 4, 2026
   - educational and non-diagnostic purpose;
   - camera live only;
   - no gallery import.
-- Mention Pro unlock is per-result purchase.
+- State that the app is free, has no ads, and offers an optional voluntary
+  contribution that unlocks nothing.
 
 ## 3) Data Safety form (verify before submit)
 Because SDK behavior and Play questions can evolve, re-check at submission time.
 
 Suggested declarations to verify:
 - Data collected by app/SDKs:
-  - Device or other identifiers (ads/billing SDK context).
-  - Purchase history / transaction info (Google Play Billing).
+  - Purchase history (Google Play Billing, only if the user contributes).
 - Data shared:
-  - Ad identifiers through ad network stack in Free mode.
+  - None for advertising: no ad SDK and no advertising ID
+    (`AD_ID` permission is explicitly removed in the manifest).
 - Data processing purposes:
   - App functionality.
-  - Analytics/ads (if enabled in final build).
   - Fraud prevention and billing integrity (store-side).
 - Security:
   - Data in transit encrypted (per provider/platform standards).
 
 ## 4) Ads declaration
-- Mark app as containing ads in Play Console (Free mode shows banner/interstitial).
+- Mark the app as **not** containing ads (App content > Ads).
+- App content > Advertising ID: declare that the app does not use it.
 
 ## 5) In-app products
-- Product ID in code: `pro_report_099`.
-- Confirm product exists in Play Console with localized title/description.
+- Product ID in code: `support_contribution_129` (consumable, €1.29).
+- Create it in Play Console with a localized title/description such as
+  "Voluntary contribution" and make clear it unlocks no content.
+- The old `pro_report_099` product is no longer used: deactivate it.
 - Confirm test accounts for billing flows.
 
 ## 6) Internal/Open testing
-- If testers must access Pro without real charges:
-  - Configure Play license testers and test tracks.
-  - Optionally publish promo codes if needed.
+- Configure Play license testers so contributions can be tested without
+  real charges.
 - Validate:
-  - Pro unlock button navigation works.
-  - Pro tab opens and shows complete metrics.
-  - No ads after Pro unlock for current result.
+  - The contribution dialog appears after the 3rd, 6th, 9th analysis.
+  - "Not now" closes it; the heart button in the AppBar opens it anytime.
+  - A test contribution shows the thank-you message.
+  - Summary and Details tabs show everything without any payment.
 
 ## 7) Compliance wording checks
 - Keep in-app and public docs consistent:
